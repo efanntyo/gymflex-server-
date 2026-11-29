@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "checks_passed": true,
+  "scenario": [
+    "book",
+    "duplicate",
+    "second_booking",
+    "full_class",
+    "cancel",
+    "replacement"
+  ],
+  "http_statuses": [
+    201,
+    409,
+    201,
+    409,
+    200,
+    201
+  ],
+  "remaining_slots": 0
+}
