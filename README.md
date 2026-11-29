@@ -1,5 +1,7 @@
 # Gymflex API Lab
 
+[![Tests](https://github.com/efanntyo/gymflex-server-/actions/workflows/tests.yml/badge.svg)](https://github.com/efanntyo/gymflex-server-/actions/workflows/tests.yml)
+
 A runnable Node.js booking API demonstrating validation, capacity constraints and regression testing. New portfolio implementation using synthetic data; it does not contain historical client code.
 
 ## Run and test
