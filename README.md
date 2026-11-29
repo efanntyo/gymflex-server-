@@ -1,0 +1,36 @@
+# Gymflex API Lab
+
+A runnable Node.js booking API demonstrating validation, capacity constraints and regression testing. New portfolio implementation using synthetic data; it does not contain historical client code.
+
+## Run and test
+
+Node.js 22+; no npm packages required. Tested locally with Node 24.
+
+```bash
+npm test
+npm start
+```
+
+```bash
+curl http://127.0.0.1:3000/classes
+curl -X POST http://127.0.0.1:3000/bookings -H 'Content-Type: application/json' -d '{"classId":"strength-101","memberId":"demo-1"}'
+```
+
+## API
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| GET | `/health` | Demo health check |
+| GET | `/classes` | Synthetic classes and remaining slots |
+| POST | `/bookings` | Book with `classId` and `memberId`; 201 or validation/conflict error |
+| DELETE | `/bookings?id=...` | Cancel a booking and release capacity |
+
+## Design and verification
+
+The route registry adapts [Express's recursive route-map example](THIRD_PARTY_NOTICES.md) to native Node HTTP. Tests exercise 12 simultaneous booking requests against 2 slots, duplicate prevention, cancellation, malformed JSON, null payloads, body limits and unsupported content types.
+
+## Limits and next work
+
+In-memory storage resets on restart. No authentication or ownership checks; keep this demo on localhost and use synthetic data. Capacity control works within one process only. A real deployment needs database transactions/constraints, authentication, authorization, durable storage and operational limits. Next milestone: a TypeScript service with a transactional SQL backend and migrations.
+
+See [contribution guidelines](CONTRIBUTING.md), [source notices](THIRD_PARTY_NOTICES.md) and [portfolio index](https://github.com/efanntyo/efanntyo/blob/main/docs/PROJECTS.md).
