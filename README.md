@@ -6,7 +6,7 @@ A runnable Node.js booking API demonstrating validation, capacity constraints an
 
 ## Try the complete workflow
 
-Node.js 22+ and Git are required. No npm packages, database or external account are required.
+Node.js 24 LTS and Git are required for the full test suite and SQLite workflow. No npm packages, database or external account are required.
 
 ```bash
 git clone https://github.com/efanntyo/gymflex-server-.git gymflex-api-lab
@@ -22,7 +22,7 @@ For a persistent local session, run `npm start` and use the curl requests below.
 
 ## Run and test
 
-Node.js 22+; no npm packages required. Tested locally with Node 24.
+Node.js 24 LTS; no npm packages required. Tested locally with Node 24.22.3.
 
 ```bash
 npm test
