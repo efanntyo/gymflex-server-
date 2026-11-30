@@ -30,12 +30,12 @@ async function body(req) {
   catch { throw new HttpError(400, 'Invalid JSON'); }
 }
 
-export function createServer() {
+export function createServer({ store } = {}) {
   const classes = [{ id: 'strength-101', title: 'Strength basics', capacity: 2 }];
   const bookings = new Map();
   const routes = mapRoutes({
     '/health': { get: async () => [200, { status: 'ok', mode: 'synthetic-demo' }] },
-    '/classes': { get: async () => [200, classes.map(c => ({ ...c,
+    '/classes': { get: async () => [200, store ? store.listClasses() : classes.map(c => ({ ...c,
       remaining: c.capacity - [...bookings.values()].filter(b => b.classId === c.id).length }))] },
     '/bookings': {
       post: async req => {
@@ -43,6 +43,7 @@ export function createServer() {
         if (!data || typeof data !== 'object' || Array.isArray(data) ||
             typeof data.memberId !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(data.memberId) ||
             typeof data.classId !== 'string') throw new HttpError(400, 'Invalid memberId or classId');
+        if (store) return [201, store.book(data.classId, data.memberId)];
         const cls = classes.find(c => c.id === data.classId);
         if (!cls) throw new HttpError(404, 'Class not found');
         const active = [...bookings.values()].filter(b => b.classId === cls.id);
@@ -55,7 +56,7 @@ export function createServer() {
       },
       delete: async (req, url) => {
         const id = url.searchParams.get('id');
-        if (!id || !bookings.delete(id)) throw new HttpError(404, 'Booking not found');
+        if (!id || !(store ? store.cancel(id) : bookings.delete(id))) throw new HttpError(404, 'Booking not found');
         return [200, { cancelled: id }];
       }
     }
@@ -76,5 +77,11 @@ export function createServer() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  createServer().listen(3000, '127.0.0.1', () => console.log('Demo API: http://127.0.0.1:3000'));
+  const store = process.env.GYMFLEX_DB
+    ? (await import('./sqlite-store.mjs')).createSqliteStore(process.env.GYMFLEX_DB) : undefined;
+  const port = Number(process.env.PORT || 3000);
+  const server = createServer({ store });
+  server.on('close', () => store?.close());
+  server.listen(port, '127.0.0.1', () => console.log(`Demo API: http://127.0.0.1:${server.address().port}`));
+  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => server.close());
 }

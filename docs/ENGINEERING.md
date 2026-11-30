@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Recursive route mapping | Adapted from the pinned MIT Express example in THIRD_PARTY_NOTICES.md | Native Node HTTP registry and asynchronous handlers |
 | Booking workflow | New portfolio code | Capacity checking, duplicate rejection, cancellation and synthetic data |
+| Persistence | New portfolio code using Node bundled SQLite | Version-1 schema, immediate transactions, unique member/class constraint, cross-process capacity and restart tests |
 | Request handling | New portfolio code | Content-type/JSON/size validation and structured errors |
 | Verification | New portfolio code | Concurrent capacity regression tests and a self-checking HTTP demo |
 
@@ -15,8 +16,9 @@ No Express runtime code is bundled; the route-map pattern is adapted with its li
 
 - Native Node HTTP keeps setup dependency-free and exposes request/response behavior directly.
 - Each demo starts an ephemeral localhost server, performs real HTTP requests, asserts the expected statuses and shuts down. No manually running server or fixed free port is required.
-- The capacity check and insertion have no await between them. They are serialized within one event loop; this does not provide correctness across multiple processes or durable storage.
-- In-memory data and synthetic identifiers make the demo disposable. Authentication, ownership, transactional persistence and rate limits remain future work.
+- Default memory mode serializes checks in one event loop. Optional SQLite mode takes an immediate write transaction before reading capacity, checks duplicates, inserts and commits; errors roll back. Cancellation is one atomic DELETE. All processes must use this store against the same file; arbitrary SQL writers can bypass the application capacity rule.
+- Node bundled SQLite avoids installation dependencies but uses synchronous calls. Busy timeout is 5 seconds; SQLite is a local workflow, not a distributed service. Authentication, ownership, TypeScript and rate limits remain future work.
+- Tests exercise two independent server processes sharing a temporary database; this goes beyond concurrent requests serialized by one event loop. The previous four API regression tests and self-checking demo remain unchanged.
 
 ## Request path
 
@@ -28,3 +30,15 @@ No Express runtime code is bundled; the route-map pattern is adapted with its li
 | Error adapter | Return a documented HTTP status and error string |
 
 See `examples/demo-output.json` for actual generated output. Random booking UUIDs are intentionally omitted from the summary; assertions still use the returned booking ID for cancellation.
+
+## SQLite request flow
+
+```mermaid
+flowchart TD
+  A[Validated booking] --> B[BEGIN IMMEDIATE]
+  B --> C[Check class, duplicate and capacity]
+  C --> D[Insert and COMMIT]
+  C --> E[ROLLBACK and HTTP error]
+```
+
+Version 1 initialization creates tables in a transaction and seeds one synthetic class without replacing existing data. A newer schema version is rejected. Use a dedicated database file; there is no upgrade/downgrade or backup tool yet. SQLite itself is provided by the Node runtime; no additional upstream source was copied. Existing Express attribution remains unchanged.

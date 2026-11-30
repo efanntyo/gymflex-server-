@@ -34,6 +34,21 @@ curl http://127.0.0.1:3000/classes
 curl -X POST http://127.0.0.1:3000/bookings -H 'Content-Type: application/json' -d '{"classId":"strength-101","memberId":"demo-1"}'
 ```
 
+## Durable SQLite workflow
+
+Use **Node.js 24 LTS** for this mode (`node:sqlite` is bundled; some Node releases print an experimental warning). The in-memory walkthrough above remains available on Node.js 22+.
+
+```bash
+GYMFLEX_DB=./bookings.sqlite npm start
+# In another terminal:
+curl -X POST http://127.0.0.1:3000/bookings -H 'Content-Type: application/json' -d '{"classId":"strength-101","memberId":"demo-1"}'
+curl http://127.0.0.1:3000/classes
+```
+
+PowerShell: `$env:GYMFLEX_DB="./bookings.sqlite"; npm start`. Use a dedicated demo database path; the schema is initialized automatically. Restart with the same path: the booking remains and the class reports `remaining: 1`. The POST returns HTTP 201 with `{ "id": "<generated UUID>", "classId": "strength-101", "memberId": "demo-1" }`. Delete with `/bookings?id=<returned UUID>` to free the slot. Repeating that member's booking returns 409. SQLite database/journal files are ignored by Git.
+
+Two local processes can share the same absolute database path; set `PORT=3001` for the second process. `npm test` creates a temporary database, issues 24 concurrent requests across two real server processes, checks exactly 2 successes and 22 conflicts, verifies cancellation across processes and deletes its temporary files. A separate test verifies persistence after reopening and rollback after duplicate/missing-class errors.
+
 ## API
 
 | Method | Path | Behavior |
@@ -49,7 +64,7 @@ The route registry adapts [Express's recursive route-map example](THIRD_PARTY_NO
 
 ## Limits and next work
 
-In-memory storage resets on restart. No authentication or ownership checks; keep this demo on localhost and use synthetic data. Capacity control works within one process only. A real deployment needs database transactions/constraints, authentication, authorization, durable storage and operational limits. Next milestone: a TypeScript service with a transactional SQL backend and migrations.
+The default in-memory mode resets on restart and protects capacity within one process only. Optional SQLite mode persists bookings and uses `BEGIN IMMEDIATE` to serialize capacity checks and inserts across connections. Schema version 1 includes a foreign key and unique class/member constraint. This is a local single-file database workflow, not a distributed deployment. Synchronous database calls can block the event loop (busy timeout: 5 seconds); lock exhaustion currently returns a generic 500. No authentication or ownership checks: keep both modes on localhost with synthetic data. Do not store client data. Next milestones: TypeScript, authentication/ownership checks and a tested database migration path beyond schema version 1.
 
 See [contribution guidelines](CONTRIBUTING.md), [source notices](THIRD_PARTY_NOTICES.md) and [portfolio index](https://github.com/efanntyo/efanntyo/blob/main/docs/PROJECTS.md).
 
