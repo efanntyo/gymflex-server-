@@ -2,11 +2,11 @@
 
 [![Tests](https://github.com/efanntyo/gymflex-server-/actions/workflows/tests.yml/badge.svg)](https://github.com/efanntyo/gymflex-server-/actions/workflows/tests.yml)
 
-A runnable Node.js booking API demonstrating validation, capacity constraints and regression testing. New portfolio implementation using synthetic data; it does not contain historical client code.
+A runnable TypeScript/Node.js booking API demonstrating validation, capacity constraints and regression testing. New portfolio implementation using synthetic data; it does not contain historical client code.
 
 ## Try the complete workflow
 
-Node.js 24 LTS and Git are required for the full test suite and SQLite workflow. No npm packages, database or external account are required.
+Node.js 24 LTS and Git are required for the full test suite and SQLite workflow. Runtime uses bundled Node modules; no npm install, separate database server or external account is required for the demo.
 
 ```bash
 git clone https://github.com/efanntyo/gymflex-server-.git gymflex-api-lab
@@ -22,9 +22,11 @@ For a persistent local session, run `npm start` and use the curl requests below.
 
 ## Run and test
 
-Node.js 24 LTS; no npm packages required. Tested locally with Node 24.22.3.
+Node.js 24 LTS. Runtime uses bundled modules; strict type checking uses the pinned development dependencies. Tested locally with Node 24.22.3.
 
 ```bash
+npm ci
+npm run typecheck
 npm test
 npm start
 ```
@@ -36,7 +38,7 @@ curl -X POST http://127.0.0.1:3000/bookings -H 'Content-Type: application/json' 
 
 ## Durable SQLite workflow
 
-Use **Node.js 24 LTS** for this mode (`node:sqlite` is bundled; some Node releases print an experimental warning). The in-memory walkthrough above remains available on Node.js 22+.
+Use **Node.js 24 LTS** for this mode (`node:sqlite` is bundled; some Node releases print an experimental warning). Node.js 24 is the supported baseline for both memory and SQLite modes.
 
 ```bash
 GYMFLEX_DB=./bookings.sqlite npm start
@@ -64,7 +66,7 @@ The route registry adapts [Express's recursive route-map example](THIRD_PARTY_NO
 
 ## Limits and next work
 
-The default in-memory mode resets on restart and protects capacity within one process only. Optional SQLite mode persists bookings and uses `BEGIN IMMEDIATE` to serialize capacity checks and inserts across connections. Schema version 1 includes a foreign key and unique class/member constraint. This is a local single-file database workflow, not a distributed deployment. Synchronous database calls can block the event loop (busy timeout: 5 seconds); runtime SQLite busy errors return HTTP 503 with `Retry-After: 1` and `{ "error": "Database temporarily unavailable" }`. Other unexpected failures remain generic 500 responses. No authentication or ownership checks: keep both modes on localhost with synthetic data. Do not store client data. Next milestones: TypeScript, authentication/ownership checks and a tested database migration path beyond schema version 1.
+The default in-memory mode resets on restart and protects capacity within one process only. Optional SQLite mode persists bookings and uses `BEGIN IMMEDIATE` to serialize capacity checks and inserts across connections. Schema version 1 includes a foreign key and unique class/member constraint. This is a local single-file database workflow, not a distributed deployment. Synchronous database calls can block the event loop (busy timeout: 5 seconds); runtime SQLite busy errors return HTTP 503 with `Retry-After: 1` and `{ "error": "Database temporarily unavailable" }`. Other unexpected failures remain generic 500 responses. No authentication or ownership checks: keep both modes on localhost with synthetic data. Do not store client data. Next milestones: authentication/ownership checks and a tested database migration path beyond schema version 1.
 
 See [contribution guidelines](CONTRIBUTING.md), [source notices](THIRD_PARTY_NOTICES.md) and [portfolio index](https://github.com/efanntyo/efanntyo/blob/main/docs/PROJECTS.md).
 
@@ -76,3 +78,11 @@ See [contribution guidelines](CONTRIBUTING.md), [source notices](THIRD_PARTY_NOT
 `npm test` holds a real SQLite writer transaction while issuing booking and cancellation requests, then holds an exclusive lock during a class read. Each blocked operation returns 503 with retry advice. After releasing the lock, a booking succeeds and remaining capacity is correct. This regression failed with HTTP 500 before the fix.
 
 The store factory accepts `createSqliteStore(path, { busyTimeoutMs: 10 })` for short deterministic contention tests; the default remains 5,000 ms and valid values are integer milliseconds from 0 to 60,000. This option is not a new environment variable. `Retry-After: 1` is advice to wait at least one second before another attempt, not a guarantee the lock has cleared. Automatic retries and idempotency keys are not implemented. Initialization errors still fail startup; they are not HTTP requests.
+
+## TypeScript implementation
+
+The HTTP and SQLite implementations live in `src/server.mts` and `src/sqlite-store.mts`, with shared `BookingStore`, booking, class and route contracts in `src/contracts.ts`. Node 24 executes the erasable TypeScript syntax directly. Existing `.mjs` entry points are compatibility wrappers, so `npm start`, `npm test` and `npm run demo` still use the same commands and endpoints.
+
+`npm ci && npm run typecheck` uses TypeScript 5.9.3 and Node typings 24.10.1, pinned in the lockfile. Strict checking includes compile-only negative contract cases; an incorrect call or an unused expected-error directive fails CI. There is no generated `dist` artifact. Runtime tests exercise the typed implementations through their public wrappers, including the real two-process SQLite scenario.
+
+Static types do not validate JSON requests or SQLite rows at runtime. Request validation remains explicit; the class-list adapter asserts the row shape of this demo's controlled schema. Tests and walkthrough scripts remain JavaScript. This is a TypeScript backend milestone, not an authentication or complete-app release. [Milestone notes](docs/MILESTONES.md).

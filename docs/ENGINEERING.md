@@ -17,7 +17,7 @@ No Express runtime code is bundled; the route-map pattern is adapted with its li
 - Native Node HTTP keeps setup dependency-free and exposes request/response behavior directly.
 - Each demo starts an ephemeral localhost server, performs real HTTP requests, asserts the expected statuses and shuts down. No manually running server or fixed free port is required.
 - Default memory mode serializes checks in one event loop. Optional SQLite mode takes an immediate write transaction before reading capacity, checks duplicates, inserts and commits; errors roll back. Cancellation is one atomic DELETE. All processes must use this store against the same file; arbitrary SQL writers can bypass the application capacity rule.
-- Node bundled SQLite avoids installation dependencies but uses synchronous calls. Default busy timeout is 5 seconds; runtime SQLITE_BUSY errors are mapped to 503 with a one-second Retry-After header, while unrelated failures retain generic 500 responses; SQLite is a local workflow, not a distributed service. Authentication, ownership, TypeScript and rate limits remain future work.
+- Node bundled SQLite avoids installation dependencies but uses synchronous calls. Default busy timeout is 5 seconds; runtime SQLITE_BUSY errors are mapped to 503 with a one-second Retry-After header, while unrelated failures retain generic 500 responses; SQLite is a local workflow, not a distributed service. Authentication, ownership and rate limits remain future work.
 - Tests exercise two independent server processes sharing a temporary database; this goes beyond concurrent requests serialized by one event loop. The previous four API regression tests and self-checking demo remain unchanged.
 
 ## Request path
@@ -46,4 +46,11 @@ Version 1 initialization creates tables in a transaction and seeds one synthetic
 
 ## 1 December 2026 — contention recovery fix
 
-Reproduced a locked writer returning HTTP 500 after the busy timeout. Added a narrow SQLite busy-result adapter around reads, booking transactions and cancellation. Failed BEGIN is not rolled back as though a transaction had started; errors inside a started booking transaction still roll back. The HTTP layer forwards retry advice without exposing database details. Ten tests now cover writer/exclusive locks, recovery, validated timeout configuration and a non-busy error control. This adds operational error handling to the prototype; TypeScript, ownership/auth and upgrade migrations remain planned. No upstream code changed.
+Reproduced a locked writer returning HTTP 500 after the busy timeout. Added a narrow SQLite busy-result adapter around reads, booking transactions and cancellation. Failed BEGIN is not rolled back as though a transaction had started; errors inside a started booking transaction still roll back. The HTTP layer forwards retry advice without exposing database details. Ten tests now cover writer/exclusive locks, recovery, validated timeout configuration and a non-busy error control. This adds operational error handling to the prototype; ownership/auth and upgrade migrations remain planned. No upstream code changed.
+
+
+## Strict TypeScript contract milestone
+
+The HTTP and SQLite implementations are now `.mts` source files checked under strict TypeScript 5.9.3. The shared store interface makes persistence adapters agree on booking IDs, remaining capacity and cancellation results. Unknown JSON is narrowed before field use; caught values are narrowed before SQLite error-code checks. Four negative compile fixtures reject incompatible adapter and argument shapes. Node 24 strips erasable type syntax during execution; it does not typecheck, so CI separately installs locked development tools and runs the compiler before runtime tests. `.mjs` wrappers retain the original consumer entry paths.
+
+One explicit SQL row-shape assertion remains for class summaries from the controlled version-1 schema. This is a boundary assumption rather than a runtime schema validator. TypeScript, @types/node and transitive undici-types are development-only packages with licenses recorded in package-lock.json; no package source was copied into this repository. Existing pinned Express adaptation and notice are unchanged.
