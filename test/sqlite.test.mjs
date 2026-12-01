@@ -85,3 +85,41 @@ test('newer database schemas are rejected without downgrading', async t => {
   assert.equal(db.prepare('PRAGMA user_version').get().user_version, 2);
   db.close();
 });
+
+test('writer lock returns retryable HTTP 503 and recovers without losing capacity', async t => {
+  const { createServer } = await import('../src/server.mjs');
+  const path = await database(t);
+  const store = createSqliteStore(path, { busyTimeoutMs: 10 });
+  const locker = new DatabaseSync(path);
+  t.after(() => { locker.close(); store.close(); });
+  const app = createServer({ store });
+  await new Promise(resolve => app.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => app.close(resolve)));
+  const base = `http://127.0.0.1:${app.address().port}`;
+  locker.exec('BEGIN IMMEDIATE');
+  try {
+    for (const [route, init] of [['/bookings', post('blocked')],
+        ['/bookings?id=missing', { method: 'DELETE' }]]) {
+      const response = await fetch(base + route, init);
+      assert.equal(response.status, 503);
+      assert.equal(response.headers.get('retry-after'), '1');
+      assert.deepEqual(await response.json(), { error: 'Database temporarily unavailable' });
+    }
+  } finally { locker.exec('ROLLBACK'); }
+  locker.exec('BEGIN EXCLUSIVE');
+  try {
+    const blockedRead = await fetch(base + '/classes');
+    assert.equal(blockedRead.status, 503);
+    assert.equal(blockedRead.headers.get('retry-after'), '1');
+  } finally { locker.exec('ROLLBACK'); }
+  const response = await fetch(base + '/bookings', post('recovered'));
+  assert.equal(response.status, 201);
+  assert.equal((await (await fetch(base + '/classes')).json())[0].remaining, 1);
+});
+
+
+test('busy timeout configuration rejects unsafe values before opening a database', () => {
+  for (const busyTimeoutMs of [-1, 60001, 1.5, NaN, true]) {
+    assert.throws(() => createSqliteStore(':memory:', { busyTimeoutMs }), RangeError);
+  }
+});

@@ -70,7 +70,8 @@ export function createServer({ store } = {}) {
       res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(payload));
     } catch (error) {
-      res.writeHead(error.status || 500, { 'content-type': 'application/json' });
+      res.writeHead(error.status || 500, { 'content-type': 'application/json',
+        ...(error.retryAfter ? { 'retry-after': String(error.retryAfter) } : {}) });
       res.end(JSON.stringify({ error: error.status ? error.message : 'Internal error' }));
     }
   });

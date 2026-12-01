@@ -64,9 +64,15 @@ The route registry adapts [Express's recursive route-map example](THIRD_PARTY_NO
 
 ## Limits and next work
 
-The default in-memory mode resets on restart and protects capacity within one process only. Optional SQLite mode persists bookings and uses `BEGIN IMMEDIATE` to serialize capacity checks and inserts across connections. Schema version 1 includes a foreign key and unique class/member constraint. This is a local single-file database workflow, not a distributed deployment. Synchronous database calls can block the event loop (busy timeout: 5 seconds); lock exhaustion currently returns a generic 500. No authentication or ownership checks: keep both modes on localhost with synthetic data. Do not store client data. Next milestones: TypeScript, authentication/ownership checks and a tested database migration path beyond schema version 1.
+The default in-memory mode resets on restart and protects capacity within one process only. Optional SQLite mode persists bookings and uses `BEGIN IMMEDIATE` to serialize capacity checks and inserts across connections. Schema version 1 includes a foreign key and unique class/member constraint. This is a local single-file database workflow, not a distributed deployment. Synchronous database calls can block the event loop (busy timeout: 5 seconds); runtime SQLite busy errors return HTTP 503 with `Retry-After: 1` and `{ "error": "Database temporarily unavailable" }`. Other unexpected failures remain generic 500 responses. No authentication or ownership checks: keep both modes on localhost with synthetic data. Do not store client data. Next milestones: TypeScript, authentication/ownership checks and a tested database migration path beyond schema version 1.
 
 See [contribution guidelines](CONTRIBUTING.md), [source notices](THIRD_PARTY_NOTICES.md) and [portfolio index](https://github.com/efanntyo/efanntyo/blob/main/docs/PROJECTS.md).
 
 
 [Engineering decisions and contribution map](docs/ENGINEERING.md).
+
+## Busy-database recovery check
+
+`npm test` holds a real SQLite writer transaction while issuing booking and cancellation requests, then holds an exclusive lock during a class read. Each blocked operation returns 503 with retry advice. After releasing the lock, a booking succeeds and remaining capacity is correct. This regression failed with HTTP 500 before the fix.
+
+The store factory accepts `createSqliteStore(path, { busyTimeoutMs: 10 })` for short deterministic contention tests; the default remains 5,000 ms and valid values are integer milliseconds from 0 to 60,000. This option is not a new environment variable. `Retry-After: 1` is advice to wait at least one second before another attempt, not a guarantee the lock has cleared. Automatic retries and idempotency keys are not implemented. Initialization errors still fail startup; they are not HTTP requests.

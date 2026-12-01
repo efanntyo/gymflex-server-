@@ -38,3 +38,16 @@ test('unsupported content types and unknown routes are rejected', async t => {
   assert.equal((await request('/missing')).status, 404);
   assert.equal((await request('/health')).status, 200);
 });
+
+
+test('non-busy store failures stay generic 500 without retry advice', async t => {
+  const server = createServer({ store: { listClasses() {
+    throw Object.assign(new Error('private diagnostic'), { code: 'ERR_SQLITE_ERROR', errcode: 19 });
+  } } });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/classes`);
+  assert.equal(response.status, 500);
+  assert.equal(response.headers.get('retry-after'), null);
+  assert.deepEqual(await response.json(), { error: 'Internal error' });
+});
