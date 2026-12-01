@@ -54,3 +54,8 @@ Reproduced a locked writer returning HTTP 500 after the busy timeout. Added a na
 The HTTP and SQLite implementations are now `.mts` source files checked under strict TypeScript 5.9.3. The shared store interface makes persistence adapters agree on booking IDs, remaining capacity and cancellation results. Unknown JSON is narrowed before field use; caught values are narrowed before SQLite error-code checks. Four negative compile fixtures reject incompatible adapter and argument shapes. Node 24 strips erasable type syntax during execution; it does not typecheck, so CI separately installs locked development tools and runs the compiler before runtime tests. `.mjs` wrappers retain the original consumer entry paths.
 
 One explicit SQL row-shape assertion remains for class summaries from the controlled version-1 schema. This is a boundary assumption rather than a runtime schema validator. TypeScript, @types/node and transitive undici-types are development-only packages with licenses recorded in package-lock.json; no package source was copied into this repository. Existing pinned Express adaptation and notice are unchanged.
+
+
+## Persistent walkthrough
+
+`scripts/demo-sqlite.mjs` adds a user-facing self-checking SQLite workflow through the real CLI entry point. It starts two sequential processes against one isolated temporary file, reuses the original booking ID after restart and verifies that cancellation releases capacity. Startup/request/shutdown deadlines keep failures bounded; the finally path stops the owned process and removes only its generated temporary directory. This complements the existing simultaneous-process capacity tests; it is not a new auth feature or a latency benchmark.

@@ -14,3 +14,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run demo
+      - name: Verify SQLite restart walkthrough
+        run: |
+          npm run --silent demo:sqlite > /tmp/sqlite-demo.json
+          diff -u examples/sqlite-demo-output.json /tmp/sqlite-demo.json
+          cat /tmp/sqlite-demo.json

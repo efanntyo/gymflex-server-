@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "checks_passed": true,
+  "mode": "sqlite",
+  "server_starts": 2,
+  "http_statuses": [
+    201,
+    409,
+    200,
+    201
+  ],
+  "remaining_after_restart": 1,
+  "remaining_after_cancel": 2,
+  "final_remaining": 1,
+  "temporary_database_removed": true
+}

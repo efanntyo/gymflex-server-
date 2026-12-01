@@ -10,7 +10,8 @@
     "start": "node src/server.mjs",
     "test": "node --test",
     "demo": "node scripts/demo.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "demo:sqlite": "node scripts/demo-sqlite.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

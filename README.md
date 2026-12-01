@@ -36,6 +36,16 @@ curl http://127.0.0.1:3000/classes
 curl -X POST http://127.0.0.1:3000/bookings -H 'Content-Type: application/json' -d '{"classId":"strength-101","memberId":"demo-1"}'
 ```
 
+## One-command SQLite restart demo
+
+```bash
+npm run demo:sqlite
+```
+
+Requires Node 24; no npm install or manually started server is needed. The command creates an isolated temporary SQLite file, starts a real localhost server process, books one slot, stops that process and starts another against the same file. It checks persistence, duplicate rejection, cancellation by the original booking ID and replacement booking, then stops the server and removes the temporary directory. Existing database files and `GYMFLEX_DB`/`PORT` values are not used by this walkthrough.
+
+Expected statuses: `[201, 409, 200, 201]`; remaining slots after restart/cancellation: `1 / 2`; final remaining: `1`; `temporary_database_removed: true`. [Generated output](examples/sqlite-demo-output.json) · [Walkthrough design](docs/SQLITE_DEMO.md).
+
 ## Durable SQLite workflow
 
 Use **Node.js 24 LTS** for this mode (`node:sqlite` is bundled; some Node releases print an experimental warning). Node.js 24 is the supported baseline for both memory and SQLite modes.
