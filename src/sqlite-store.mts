@@ -73,8 +73,10 @@ export function createSqliteStore(path: string, { busyTimeoutMs = 5000 }: { busy
         }
       });
     },
-    cancel(id) {
-      return available(() => !!db.prepare('DELETE FROM bookings WHERE id = ?').run(id).changes);
+    cancel(id, memberId) {
+      return available(() => !!(memberId
+        ? db.prepare('DELETE FROM bookings WHERE id = ? AND memberId = ?').run(id, memberId)
+        : db.prepare('DELETE FROM bookings WHERE id = ?').run(id)).changes);
     },
     close() { db.close(); }
   };

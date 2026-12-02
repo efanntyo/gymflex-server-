@@ -12,3 +12,8 @@ Earlier the same day, a reproduced SQLITE_BUSY response was corrected from gener
 ## 1 December 2026 — reproducible SQLite restart walkthrough
 
 Added `npm run demo:sqlite`: two sequential real server processes, one temporary database, restart persistence, duplicate rejection, cancellation and replacement checks, plus verified cleanup. The default memory demo remains available. The documented JSON summary is captured from an actual run and CI executes the new command. No backend source, schema or authentication behavior changed in this walkthrough milestone.
+
+
+## 2 December 2026 — pre-provisioned member tokens
+
+Added optional bearer-token member identity and owner-only cancellation to memory and SQLite stores. Missing/invalid tokens return 401 with challenge; attempts to book as another member return 403; non-owner cancellation returns the same 404 as a missing booking. Added configuration validation, four authentication test groups (14 total runtime tests) and a self-checking auth demo with committed output. Existing demos remain available, with the SQLite walkthrough excluding inherited auth configuration. This delivers a local member-token milestone, not a full login/identity lifecycle or production authentication release.

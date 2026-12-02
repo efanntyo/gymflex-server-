@@ -17,7 +17,7 @@ No Express runtime code is bundled; the route-map pattern is adapted with its li
 - Native Node HTTP keeps setup dependency-free and exposes request/response behavior directly.
 - Each demo starts an ephemeral localhost server, performs real HTTP requests, asserts the expected statuses and shuts down. No manually running server or fixed free port is required.
 - Default memory mode serializes checks in one event loop. Optional SQLite mode takes an immediate write transaction before reading capacity, checks duplicates, inserts and commits; errors roll back. Cancellation is one atomic DELETE. All processes must use this store against the same file; arbitrary SQL writers can bypass the application capacity rule.
-- Node bundled SQLite avoids installation dependencies but uses synchronous calls. Default busy timeout is 5 seconds; runtime SQLITE_BUSY errors are mapped to 503 with a one-second Retry-After header, while unrelated failures retain generic 500 responses; SQLite is a local workflow, not a distributed service. Authentication, ownership and rate limits remain future work.
+- Node bundled SQLite avoids installation dependencies but uses synchronous calls. Default busy timeout is 5 seconds; runtime SQLITE_BUSY errors are mapped to 503 with a one-second Retry-After header, while unrelated failures retain generic 500 responses; SQLite is a local workflow, not a distributed service. Pre-provisioned member authentication and cancellation ownership are optional; credential lifecycle and rate limits remain future work.
 - Tests exercise two independent server processes sharing a temporary database; this goes beyond concurrent requests serialized by one event loop. The previous four API regression tests and self-checking demo remain unchanged.
 
 ## Request path
@@ -46,7 +46,7 @@ Version 1 initialization creates tables in a transaction and seeds one synthetic
 
 ## 1 December 2026 — contention recovery fix
 
-Reproduced a locked writer returning HTTP 500 after the busy timeout. Added a narrow SQLite busy-result adapter around reads, booking transactions and cancellation. Failed BEGIN is not rolled back as though a transaction had started; errors inside a started booking transaction still roll back. The HTTP layer forwards retry advice without exposing database details. Ten tests now cover writer/exclusive locks, recovery, validated timeout configuration and a non-busy error control. This adds operational error handling to the prototype; ownership/auth and upgrade migrations remain planned. No upstream code changed.
+Reproduced a locked writer returning HTTP 500 after the busy timeout. Added a narrow SQLite busy-result adapter around reads, booking transactions and cancellation. Failed BEGIN is not rolled back as though a transaction had started; errors inside a started booking transaction still roll back. The HTTP layer forwards retry advice without exposing database details. Ten tests now cover writer/exclusive locks, recovery, validated timeout configuration and a non-busy error control. This adds operational error handling to the prototype; credential lifecycle and upgrade migrations remain planned. No upstream code changed.
 
 
 ## Strict TypeScript contract milestone
@@ -59,3 +59,8 @@ One explicit SQL row-shape assertion remains for class summaries from the contro
 ## Persistent walkthrough
 
 `scripts/demo-sqlite.mjs` adds a user-facing self-checking SQLite workflow through the real CLI entry point. It starts two sequential processes against one isolated temporary file, reuses the original booking ID after restart and verifies that cancellation releases capacity. Startup/request/shutdown deadlines keep failures bounded; the finally path stops the owned process and removes only its generated temporary directory. This complements the existing simultaneous-process capacity tests; it is not a new auth feature or a latency benchmark.
+
+
+## 2 December 2026 — member-token identity and ownership
+
+An optional authenticator validates configured members before startup, hashes tokens and uses fixed-length digest comparisons. Booking requests must match the authenticated member. SQLite cancellation uses a single DELETE with both booking ID and member ID, keeping ownership enforcement atomic; memory mode checks the stored owner before deletion. Non-owner and missing-ID cancellation share a 404 response. Existing routes stay usable in explicitly unconfigured synthetic mode. See [AUTH.md](AUTH.md) for the exact boundary, examples and tests. No upstream auth implementation or company data was copied.

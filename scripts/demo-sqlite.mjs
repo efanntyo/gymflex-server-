@@ -21,8 +21,10 @@ async function stop(child) {
 }
 
 async function start() {
+  const environment = { ...process.env, PORT: '0', GYMFLEX_DB: database };
+  delete environment.GYMFLEX_MEMBERS; // This isolated persistence walkthrough uses open demo mode.
   const child = spawn(process.execPath, ['src/server.mjs'], {
-    cwd: root, env: { ...process.env, PORT: '0', GYMFLEX_DB: database },
+    cwd: root, env: environment,
     stdio: ['ignore', 'pipe', 'pipe']
   });
   current = child; // Track immediately so startup failure also reaches cleanup.

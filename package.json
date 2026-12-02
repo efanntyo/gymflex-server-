@@ -11,7 +11,8 @@
     "test": "node --test",
     "demo": "node scripts/demo.mjs",
     "typecheck": "tsc --noEmit",
-    "demo:sqlite": "node scripts/demo-sqlite.mjs"
+    "demo:sqlite": "node scripts/demo-sqlite.mjs",
+    "demo:auth": "node scripts/demo-auth.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

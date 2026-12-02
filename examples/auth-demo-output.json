@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "checks_passed": true,
+  "auth_mode": "preprovisioned-member-tokens",
+  "http_statuses": [
+    401,
+    403,
+    201,
+    404,
+    200
+  ],
+  "final_remaining": 2
+}

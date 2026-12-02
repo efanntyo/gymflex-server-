@@ -19,3 +19,8 @@ jobs:
           npm run --silent demo:sqlite > /tmp/sqlite-demo.json
           diff -u examples/sqlite-demo-output.json /tmp/sqlite-demo.json
           cat /tmp/sqlite-demo.json
+      - name: Verify member auth walkthrough
+        run: |
+          npm run --silent demo:auth > /tmp/auth-demo.json
+          diff -u examples/auth-demo-output.json /tmp/auth-demo.json
+          cat /tmp/auth-demo.json

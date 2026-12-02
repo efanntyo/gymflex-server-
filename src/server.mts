@@ -1,3 +1,5 @@
+import { createMemberAuthenticator, parseMemberCredentials } from './auth.mts';
+import type { MemberCredential } from './auth.mts';
 import type { Booking, BookingStore, GymClass, RouteHandler, RouteSpec, HttpFailure } from './contracts.ts';
 import type { IncomingMessage } from 'node:http';
 import http from 'node:http';
@@ -33,7 +35,8 @@ async function body(req: IncomingMessage): Promise<unknown> {
   catch { throw new HttpError(400, 'Invalid JSON'); }
 }
 
-export function createServer({ store }: { store?: BookingStore } = {}) {
+export function createServer({ store, members }: { store?: BookingStore; members?: readonly MemberCredential[] } = {}) {
+  const authenticate = members === undefined ? undefined : createMemberAuthenticator(members);
   const classes: GymClass[] = [{ id: 'strength-101', title: 'Strength basics', capacity: 2 }];
   const bookings = new Map<string, Booking>();
   const routes = mapRoutes({
@@ -41,13 +44,14 @@ export function createServer({ store }: { store?: BookingStore } = {}) {
     '/classes': { get: async () => [200, store ? store.listClasses() : classes.map(c => ({ ...c,
       remaining: c.capacity - [...bookings.values()].filter(b => b.classId === c.id).length }))] },
     '/bookings': {
-      post: async req => {
+      post: async (req, _url, memberId) => {
         const parsed = await body(req);
         const data = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
           ? parsed as Record<string, unknown> : null;
         if (!data || typeof data !== 'object' || Array.isArray(data) ||
             typeof data.memberId !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(data.memberId) ||
             typeof data.classId !== 'string') throw new HttpError(400, 'Invalid memberId or classId');
+        if (memberId && data.memberId !== memberId) throw new HttpError(403, 'Member mismatch');
         if (store) return [201, store.book(data.classId, data.memberId)];
         const cls = classes.find(c => c.id === data.classId);
         if (!cls) throw new HttpError(404, 'Class not found');
@@ -59,9 +63,10 @@ export function createServer({ store }: { store?: BookingStore } = {}) {
         bookings.set(booking.id, booking);
         return [201, booking];
       },
-      delete: async (req, url) => {
+      delete: async (req, url, memberId) => {
         const id = url.searchParams.get('id');
-        if (!id || !(store ? store.cancel(id) : bookings.delete(id))) throw new HttpError(404, 'Booking not found');
+        if (!id || !(store ? store.cancel(id, memberId)
+          : (!memberId || bookings.get(id)?.memberId === memberId) && bookings.delete(id))) throw new HttpError(404, 'Booking not found');
         return [200, { cancelled: id }];
       }
     }
@@ -71,23 +76,28 @@ export function createServer({ store }: { store?: BookingStore } = {}) {
       const url = new URL(req.url || '/', 'http://localhost');
       const handler = routes.get(`${req.method} ${url.pathname}`);
       if (!handler) throw new HttpError(404, 'Route not found');
-      const [status, payload] = await handler(req, url);
+      const memberId = authenticate && url.pathname === '/bookings' && ['POST', 'DELETE'].includes(req.method || '')
+        ? authenticate(req.headers.authorization) : undefined;
+      const [status, payload] = await handler(req, url, memberId);
       res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(payload));
     } catch (caught) {
       const error: HttpFailure = caught instanceof Error ? caught : new Error('Unknown failure');
       res.writeHead(error.status || 500, { 'content-type': 'application/json',
-        ...(error.retryAfter ? { 'retry-after': String(error.retryAfter) } : {}) });
+        ...(error.retryAfter ? { 'retry-after': String(error.retryAfter) } : {}),
+        ...(error.challenge ? { 'www-authenticate': error.challenge } : {}) });
       res.end(JSON.stringify({ error: error.status ? error.message : 'Internal error' }));
     }
   });
 }
 
 export async function startServer() {
+  const members = process.env.GYMFLEX_MEMBERS === undefined ? undefined : parseMemberCredentials(process.env.GYMFLEX_MEMBERS);
+  if (members !== undefined) createMemberAuthenticator(members);
   const store = process.env.GYMFLEX_DB
     ? (await import('./sqlite-store.mts')).createSqliteStore(process.env.GYMFLEX_DB) : undefined;
   const port = Number(process.env.PORT || 3000);
-  const server = createServer({ store });
+  const server = createServer({ store, members });
   server.on('close', () => store?.close());
   server.listen(port, '127.0.0.1', () => {
     const address = server.address();
