@@ -61,6 +61,8 @@ PowerShell: `$env:GYMFLEX_DB="./bookings.sqlite"; npm start`. Use a dedicated de
 
 Two local processes can share the same absolute database path; set `PORT=3001` for the second process. `npm test` creates a temporary database, issues 24 concurrent requests across two real server processes, checks exactly 2 successes and 22 conflicts, verifies cancellation across processes and deletes its temporary files. A separate test verifies persistence after reopening and rollback after duplicate/missing-class errors.
 
+Startup now rejects nonempty unversioned database files before adding demo tables or changing their schema version. Use a new dedicated path; do not reuse an unrelated SQLite file. [Acceptance rules, failure message and preservation checks](docs/DATABASE_SETUP.md). Existing schema-1 demos remain compatible; no data-adoption or schema-upgrade migration is implemented.
+
 ## API
 
 | Method | Path | Behavior |

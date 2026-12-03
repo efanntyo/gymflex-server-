@@ -17,3 +17,6 @@ Added `npm run demo:sqlite`: two sequential real server processes, one temporary
 ## 2 December 2026 — pre-provisioned member tokens
 
 Added optional bearer-token member identity and owner-only cancellation to memory and SQLite stores. Missing/invalid tokens return 401 with challenge; attempts to book as another member return 403; non-owner cancellation returns the same 404 as a missing booking. Added configuration validation, four authentication test groups (14 total runtime tests) and a self-checking auth demo with committed output. Existing demos remain available, with the SQLite walkthrough excluding inherited auth configuration. This delivers a local member-token milestone, not a full login/identity lifecycle or production authentication release.
+## 3 December 2026 — reject unrelated unversioned databases
+
+Fixed a reproduced startup defect that could add Gymflex tables and set schema version 1 on a nonempty unversioned database. Validation now happens inside the initialization writer transaction, before any DDL. Added two preservation/lock-release regression cases; strict typecheck, 16 runtime tests and all three demos pass. Existing version-1 persistence remains supported. This is a setup-safety fix, not a new migration or complete-app release. See [database setup](DATABASE_SETUP.md).

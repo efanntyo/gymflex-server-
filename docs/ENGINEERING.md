@@ -64,3 +64,6 @@ One explicit SQL row-shape assertion remains for class summaries from the contro
 ## 2 December 2026 — member-token identity and ownership
 
 An optional authenticator validates configured members before startup, hashes tokens and uses fixed-length digest comparisons. Booking requests must match the authenticated member. SQLite cancellation uses a single DELETE with both booking ID and member ID, keeping ownership enforcement atomic; memory mode checks the stored owner before deletion. Non-owner and missing-ID cancellation share a 404 response. Existing routes stay usable in explicitly unconfigured synthetic mode. See [AUTH.md](AUTH.md) for the exact boundary, examples and tests. No upstream auth implementation or company data was copied.
+## Database setup guard — 3 December 2026
+
+The store now reads its schema version and checks for non-internal objects under the initialization writer transaction. Nonempty version-0 files fail before DDL or version assignment. Two new regressions verify schema/row/version preservation and lock release, including a table name that distinguishes a literal `sqlite_` prefix from a LIKE wildcard. Full validation: 16 runtime tests, strict typecheck and three demos. [Reproduction and supported setup boundary](DATABASE_SETUP.md). This is original portfolio code; upstream route-map attribution remains unchanged.
