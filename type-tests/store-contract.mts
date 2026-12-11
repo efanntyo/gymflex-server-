@@ -17,3 +17,13 @@ function contract(store: BookingStore) {
   return { remaining, removed, invalid };
 }
 void contract;
+
+import { createMemberAuthenticator } from '../src/auth.mts';
+function authContract() {
+  createMemberAuthenticator([{ memberId: 'synthetic', token: 'synthetic-token-0000000000000000000000', expiresAt: 123 }]);
+  // @ts-expect-error expiry is numeric Unix milliseconds
+  createMemberAuthenticator([{ memberId: 'synthetic', token: 'synthetic-token-0000000000000000000000', expiresAt: 'tomorrow' }]);
+  // @ts-expect-error the trusted clock returns numeric Unix milliseconds
+  createServer({ credentialClock: () => 'now' });
+}
+void authContract;

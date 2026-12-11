@@ -24,3 +24,9 @@ jobs:
           npm run --silent demo:auth > /tmp/auth-demo.json
           diff -u examples/auth-demo-output.json /tmp/auth-demo.json
           cat /tmp/auth-demo.json
+
+      - name: Verify credential expiry walkthrough
+        run: |
+          npm run --silent demo:expiry > /tmp/expiry-demo.json
+          diff -u examples/expiry-demo-output.json /tmp/expiry-demo.json
+          cat /tmp/expiry-demo.json

@@ -35,8 +35,8 @@ async function body(req: IncomingMessage): Promise<unknown> {
   catch { throw new HttpError(400, 'Invalid JSON'); }
 }
 
-export function createServer({ store, members }: { store?: BookingStore; members?: readonly MemberCredential[] } = {}) {
-  const authenticate = members === undefined ? undefined : createMemberAuthenticator(members);
+export function createServer({ store, members, credentialClock }: { store?: BookingStore; members?: readonly MemberCredential[]; credentialClock?: () => number } = {}) {
+  const authenticate = members === undefined ? undefined : createMemberAuthenticator(members, { now: credentialClock });
   const classes: GymClass[] = [{ id: 'strength-101', title: 'Strength basics', capacity: 2 }];
   const bookings = new Map<string, Booking>();
   const routes = mapRoutes({
@@ -46,6 +46,8 @@ export function createServer({ store, members }: { store?: BookingStore; members
     '/bookings': {
       post: async (req, _url, memberId) => {
         const parsed = await body(req);
+        // A slow body upload must not extend a credential that expired after admission.
+        if (authenticate) authenticate(req.headers.authorization);
         const data = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
           ? parsed as Record<string, unknown> : null;
         if (!data || typeof data !== 'object' || Array.isArray(data) ||

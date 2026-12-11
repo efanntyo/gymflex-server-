@@ -1,27 +1,34 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-export interface MemberCredential { memberId: string; token: string }
+export interface MemberCredential { memberId: string; token: string; expiresAt?: number }
+export interface MemberAuthenticatorOptions { now?: () => number }
 const digest = (value: string) => createHash('sha256').update(value).digest();
 
 // Pre-provisioned local-demo credentials, not a login/token-issuance service.
-export function createMemberAuthenticator(credentials: readonly MemberCredential[]) {
+export function createMemberAuthenticator(credentials: readonly MemberCredential[], { now = Date.now }: MemberAuthenticatorOptions = {}) {
+  if (typeof now !== 'function') throw new TypeError('Credential clock must be a function');
   if (!Array.isArray(credentials) || credentials.length === 0) throw new Error('Provide member credentials');
   const members = new Set<string>(), tokens = new Set<string>();
   const entries = credentials.map(item => {
     if (!item || typeof item.memberId !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(item.memberId)
         || typeof item.token !== 'string' || !/^[A-Za-z0-9_-]{32,256}$/.test(item.token)
+        || item.expiresAt !== undefined && (!Number.isSafeInteger(item.expiresAt) || item.expiresAt < 0)
         || members.has(item.memberId) || tokens.has(item.token)) throw new Error('Invalid or duplicate member credentials');
     members.add(item.memberId); tokens.add(item.token);
-    return { memberId: item.memberId, tokenHash: digest(item.token) };
+    return { memberId: item.memberId, tokenHash: digest(item.token), expiresAt: item.expiresAt };
   });
   return (authorization: string | undefined): string => {
+    const denied = () => Object.assign(new Error('Authentication required'), { status: 401, challenge: 'Bearer' });
+    let instant: number;
+    try { instant = now(); } catch { throw denied(); }
+    if (!Number.isSafeInteger(instant) || instant < 0) throw denied();
     const match = /^Bearer ([A-Za-z0-9_-]{32,256})$/i.exec(authorization || '');
     const supplied = digest(match?.[1] || '');
     let memberId: string | undefined;
     for (const entry of entries) {
-      if (timingSafeEqual(supplied, entry.tokenHash) && match) memberId = entry.memberId;
+      if (timingSafeEqual(supplied, entry.tokenHash) && match && (entry.expiresAt === undefined || instant < entry.expiresAt)) memberId = entry.memberId;
     }
-    if (!memberId) throw Object.assign(new Error('Authentication required'), { status: 401, challenge: 'Bearer' });
+    if (!memberId) throw denied();
     return memberId;
   };
 }

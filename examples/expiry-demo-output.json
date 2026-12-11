@@ -1,0 +1,35 @@
+{
+  "synthetic": true,
+  "checks_passed": true,
+  "expiry_boundary": "now >= expiresAt",
+  "clock": "deterministic synthetic milliseconds",
+  "scenarios": [
+    {
+      "mode": "memory",
+      "http_statuses": [
+        201,
+        401,
+        404,
+        401,
+        201,
+        200
+      ],
+      "expired_owner_booking_retained": true,
+      "final_remaining": 1
+    },
+    {
+      "mode": "sqlite",
+      "http_statuses": [
+        201,
+        401,
+        404,
+        401,
+        201,
+        200
+      ],
+      "expired_owner_booking_retained": true,
+      "final_remaining": 1
+    }
+  ],
+  "temporary_directory_removed": true
+}

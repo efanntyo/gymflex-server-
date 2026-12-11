@@ -48,6 +48,32 @@ curl -X DELETE 'http://127.0.0.1:3000/bookings?id=<returned-id>' -H 'Authorizati
 
 Tokens are hashed in the configured authenticator and compared using timingSafeEqual. The original credential environment is not persisted in SQLite. Cancellation checks ownership in the SQLite DELETE predicate, or against the memory booking before deletion. The server remains bound to localhost.
 
-Fourteen runtime tests cover both stores, missing/invalid credentials, spoofing, owner/non-owner cancellation, duplicate booking, malformed configuration and caller mutation isolation, alongside previous concurrency and busy-lock regressions. The compiler and three self-checking demos run in CI. The restart demo explicitly excludes inherited GYMFLEX_MEMBERS from its own child processes so it stays an isolated open-mode persistence test.
+The initial auth milestone covered both stores, missing/invalid credentials, spoofing, owner/non-owner cancellation, duplicate booking, malformed configuration and caller mutation isolation, alongside previous concurrency and busy-lock regressions. The compiler and the existing open/persistent/auth walkthroughs run in CI; the new expiry walkthrough is described below. The restart demo explicitly excludes inherited GYMFLEX_MEMBERS from its own child processes so it stays an isolated open-mode persistence test.
 
-This is a pre-provisioned token demonstration. It has no token expiration, refresh/revocation endpoint, rate limit, authorization roles or identity-provider integration. Restart with changed configuration to change accepted tokens. TLS and a real credential lifecycle are outside this localhost prototype. It is not a production authentication service.
+This is a pre-provisioned token demonstration. It now supports optional expiry as described below, but has no refresh/revocation endpoint, rate limit, authorization roles or identity-provider integration. Restart with changed configuration to change accepted tokens. TLS and a complete credential lifecycle are outside this localhost prototype. It is not a production authentication service.
+
+## Optional expiry (11 December 2026)
+
+Each credential may include `expiresAt`, a **nonnegative safe integer of Unix milliseconds** (UTC instant). Omit it for the existing nonexpiring behavior. A JSON string, null, negative/fractional/nonfinite or unsafe value is invalid configuration; startup fails before opening SQLite or listening. An already-expired value, including zero, is valid configuration but authorizes no requests. The expiry value is snapshotted with the hashed token; changing the caller's input object does not update the active authenticator.
+
+Example shape (replace the illustrative instant with your intended future expiry):
+
+```json
+[{"memberId":"alice","token":"synthetic-alice-token-0000000000000000","expiresAt":1893456000000}]
+```
+
+`1893456000000` is 1 January 2030 00:00:00 UTC. It is an example, not a recommended token lifetime or a real secret. Use independent random credentials for isolated manual use as described above. Tokens are not issued or refreshed here.
+
+At every protected route entry the server reads its clock once: `now < expiresAt` may authorize the matching token; **`now >= expiresAt` returns the same401/challenge/generic body as an invalid token**. POST checks again after parsing its body, before booking validation/mutation, so a partial upload does not extend an expired credential. DELETE is synchronous after entry authorization; expiry does not cancel a booking, terminate a running store operation, expire HTTP connections or delete stored ownership. Public GET endpoints and open mode retain their behavior. The synchronous store transaction can finish after a check; this is not real-time cancellation or a global execution deadline.
+
+The default clock is `Date.now`. Tests/embedders may supply the trusted in-process `credentialClock` option to `createServer`, or `{now}` to `createMemberAuthenticator`; it is not an HTTP parameter or environment control. Invalid/throwing clock results fail closed with generic401. A custom clock and host wall-clock synchronization are the embedding application's responsibility. Moving the clock backwards can make a credential valid again before its timestamp; there is no monotonic revocation ledger or cross-process clock coordination. Changing configuration still requires recreating/restarting the authenticator. One member still has one configured token; no overlapping rotation, issuer, key lifecycle or revocation API is implemented.
+
+### Reproduce without sleeps
+
+```sh
+npm run demo:expiry
+```
+
+The real loopback walkthrough uses a deterministic synthetic clock in both memory and temporary SQLite modes. It books before expiry, advances exactly to the boundary, rejects the expired owner's cancellation/booking, rejects a foreign cancellation, and lets a nonexpiring member book/cancel normally. Expected statuses in each mode: `[201,401,404,401,201,200]`; final remaining capacity1 because the expired owner's booking is deliberately retained. [Exact output](../examples/expiry-demo-output.json). It prints no credentials, closes both servers and removes temporary files. These public synthetic credentials must never be used as real secrets.
+
+Node24.24.0/Linux: strict typecheck, **24 runtime tests** and **four walkthroughs** pass. Eight new methods include inclusive-boundary/mutation controls, invalid expiry/clock data, both storage modes, real partial-POST uploads expiring while awaiting a body, invalid CLI configuration/no DB creation/no credential echo, and a portable exact-output demo subprocess. Compiler-negative cases reject string expiry and a string-returning clock. Existing concurrency, SQLite busy/schema and owner predicates remain tested; no schema migration was added.

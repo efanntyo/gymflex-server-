@@ -20,3 +20,7 @@ Added optional bearer-token member identity and owner-only cancellation to memor
 ## 3 December 2026 — reject unrelated unversioned databases
 
 Fixed a reproduced startup defect that could add Gymflex tables and set schema version 1 on a nonempty unversioned database. Validation now happens inside the initialization writer transaction, before any DDL. Added two preservation/lock-release regression cases; strict typecheck, 16 runtime tests and all three demos pass. Existing version-1 persistence remains supported. This is a setup-safety fix, not a new migration or complete-app release. See [database setup](DATABASE_SETUP.md).
+
+## 11 December 2026 — optional pre-provisioned credential expiry
+
+Added validated/snapshotted Unix-millisecond expiry, inclusive boundary denial and a second POST authorization check after reading the body. The default nonexpiring/open modes and SQLite schema remain unchanged. Both-store real HTTP and partial-upload tests, compile-only negative cases and a no-sleep expiry walkthrough bring the runtime suite to24 methods/four walkthroughs. This is an expiry increment, not a complete credential lifecycle: token issuance, overlapping rotation, revocation, identity-provider integration and monotonic/global execution guarantees remain pending. See [configuration, exact output and limits](AUTH.md#optional-expiry-11-december-2026).
