@@ -103,4 +103,6 @@ Static types do not validate JSON requests or SQLite rows at runtime. Request va
 
 Run `npm run demo:auth` for a self-checking missing-token/impersonation/ownership walkthrough. [Configuration, curl examples and implemented boundary](docs/AUTH.md) describe how GYMFLEX_MEMBERS enables the mode for memory or SQLite. The default memory and SQLite persistence demos remain isolated synthetic workflows. This milestone uses pre-provisioned bearer tokens, not a user-registration or token-issuance service.
 
-Run `npm run demo:expiry` for deterministic synthetic-clock expiry checks on both memory and SQLite. The current suite has 24 runtime tests, strict TypeScript checks and four self-checking walkthroughs; expiry preserves existing bookings and never grants cancellation to another member.
+Run `npm run demo:expiry` for deterministic synthetic-clock expiry checks on both memory and SQLite. The midday expiry increment passed 24 runtime tests/four walkthroughs; the current suite has 27 runtime tests, strict TypeScript checks and five self-checking walkthroughs; expiry preserves existing bookings and never grants cancellation to another member.
+
+Run `npm run demo:expiry-restart` for the [three-process CLI/manual-provisioning walkthrough](docs/REPROVISIONING.md). It preserves an existing SQLite booking while a configured token is expired, then verifies owner access after a credential replacement and complete server restart. This is manual provisioning, not an automatic rotation/revocation API.

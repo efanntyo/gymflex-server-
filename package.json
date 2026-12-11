@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "demo:sqlite": "node scripts/demo-sqlite.mjs",
     "demo:auth": "node scripts/demo-auth.mjs",
-    "demo:expiry": "node scripts/demo-expiry.mjs"
+    "demo:expiry": "node scripts/demo-expiry.mjs",
+    "demo:expiry-restart": "node scripts/demo-expiry-restart.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

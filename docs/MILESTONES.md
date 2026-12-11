@@ -24,3 +24,7 @@ Fixed a reproduced startup defect that could add Gymflex tables and set schema v
 ## 11 December 2026 — optional pre-provisioned credential expiry
 
 Added validated/snapshotted Unix-millisecond expiry, inclusive boundary denial and a second POST authorization check after reading the body. The default nonexpiring/open modes and SQLite schema remain unchanged. Both-store real HTTP and partial-upload tests, compile-only negative cases and a no-sleep expiry walkthrough bring the runtime suite to24 methods/four walkthroughs. This is an expiry increment, not a complete credential lifecycle: token issuance, overlapping rotation, revocation, identity-provider integration and monotonic/global execution guarantees remain pending. See [configuration, exact output and limits](AUTH.md#optional-expiry-11-december-2026).
+
+## 11 December 2026 evening — real CLI expiry/provisioning walkthrough
+
+Added a three-process SQLite workflow using actual environment configuration: retained booking under an explicitly expired credential, then owner cancellation after stopped-process manual replacement.27 tests/five walkthroughs include copied-runtime controls for disabled expiry and startup failure, plus inherited-config/file isolation. Auth/store/schema source is unchanged. This is reproducibility/setup evidence, not automatic issuance, rotation, revocation or a complete authentication service. [Commands and exact limitations](REPROVISIONING.md).

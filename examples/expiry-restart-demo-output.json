@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "checks_passed": true,
+  "server_starts": 3,
+  "provisioning": "manual configuration and complete restart",
+  "expired_stage_uses_explicit_past_timestamp": true,
+  "http_statuses": [
+    201,
+    401,
+    401,
+    401,
+    200
+  ],
+  "remaining_after_expired_restart": 1,
+  "remaining_after_replacement_restart": 1,
+  "final_remaining": 2,
+  "previous_process_stopped_before_replacement": true,
+  "raw_tokens_absent_from_database": true,
+  "temporary_database_removed": true
+}

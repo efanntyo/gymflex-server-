@@ -30,3 +30,9 @@ jobs:
           npm run --silent demo:expiry > /tmp/expiry-demo.json
           diff -u examples/expiry-demo-output.json /tmp/expiry-demo.json
           cat /tmp/expiry-demo.json
+
+      - name: Verify expiry and manual reprovisioning across CLI restarts
+        run: |
+          npm run --silent demo:expiry-restart > /tmp/expiry-restart-demo.json
+          diff -u examples/expiry-restart-demo-output.json /tmp/expiry-restart-demo.json
+          cat /tmp/expiry-restart-demo.json
