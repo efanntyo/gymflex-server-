@@ -32,3 +32,7 @@ Added a three-process SQLite workflow using actual environment configuration: re
 ## 16 December 2026 — trusted in-process revocation
 
 Added callable authenticator/server revocation methods with private per-instance state, generic protected-route denial and the existing post-body recheck. Six new runtime methods bring the suite to 33; six walkthroughs/strict TypeScript checks pass. Both memory and SQLite retain owner bookings and other-member access. This is an embedding API, not an HTTP admin service or durable/shared revocation ledger; fresh instances reset the revoked bit. [Protocol, demo and precise lifecycle boundary](REVOCATION.md).
+
+## 16 December evening — real-process revocation-reset evidence
+
+A two-process SQLite walkthrough now demonstrates instance-local revocation loss across restart while booking ownership persists. Three new portable/failure/isolation methods bring the suite to 36 with seven walkthroughs. Production auth/store/schema source and prior snapshots are unchanged. This records an existing lifecycle limit, not durable revocation or a complete authentication release. [Commands, full output and interpretation](REVOCATION_RESTART.md).

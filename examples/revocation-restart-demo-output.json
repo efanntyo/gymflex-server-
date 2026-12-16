@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "checks_passed": true,
+  "server_starts": 2,
+  "before_restart_statuses": [
+    201,
+    401
+  ],
+  "after_restart_statuses": [
+    401,
+    409,
+    200
+  ],
+  "sqlite_booking_retained": true,
+  "same_token_reauthorized_after_restart": true,
+  "auth_still_enabled_after_restart": true,
+  "first_process_stopped_before_second": true,
+  "raw_token_absent_from_database": true,
+  "final_remaining": 2,
+  "limitation": "Revocation is instance-local, not durable or shared.",
+  "temporary_database_removed": true
+}

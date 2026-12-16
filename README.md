@@ -103,8 +103,10 @@ Static types do not validate JSON requests or SQLite rows at runtime. Request va
 
 Run `npm run demo:auth` for a self-checking missing-token/impersonation/ownership walkthrough. [Configuration, curl examples and implemented boundary](docs/AUTH.md) describe how GYMFLEX_MEMBERS enables the mode for memory or SQLite. The default memory and SQLite persistence demos remain isolated synthetic workflows. This milestone uses pre-provisioned bearer tokens, not a user-registration or token-issuance service.
 
-Run `npm run demo:expiry` for deterministic synthetic-clock expiry checks on both memory and SQLite. The midday expiry increment passed 24 runtime tests/four walkthroughs; the current suite has 33 runtime tests, strict TypeScript checks and six self-checking walkthroughs; expiry preserves existing bookings and never grants cancellation to another member.
+Run `npm run demo:expiry` for deterministic synthetic-clock expiry checks on both memory and SQLite. The midday expiry increment passed 24 runtime tests/four walkthroughs; the current suite has 36 runtime tests, strict TypeScript checks and seven self-checking walkthroughs; expiry preserves existing bookings and never grants cancellation to another member.
 
 Run `npm run demo:expiry-restart` for the [three-process CLI/manual-provisioning walkthrough](docs/REPROVISIONING.md). It preserves an existing SQLite booking while a configured token is expired, then verifies owner access after a credential replacement and complete server restart. This is manual provisioning, not an automatic rotation/revocation API.
 
 Run `npm run demo:revocation` for the [trusted in-process revocation walkthrough](docs/REVOCATION.md). New checks reject revoked tokens, including during a partial POST; revocation state is instance-local and resets on restart.
+
+Run `npm run demo:revocation-restart` for the [two-process boundary walkthrough](docs/REVOCATION_RESTART.md): SQLite bookings survive restart, but the same configured token becomes authorized again because revocation is not persisted.

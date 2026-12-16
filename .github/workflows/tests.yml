@@ -41,3 +41,8 @@ jobs:
         run: |
           npm run --silent demo:revocation > /tmp/revocation-demo.json
           diff -u examples/revocation-demo-output.json /tmp/revocation-demo.json
+
+      - name: Verify revocation reset across real process restarts
+        run: |
+          npm run --silent demo:revocation-restart > /tmp/revocation-restart-demo.json
+          diff -u examples/revocation-restart-demo-output.json /tmp/revocation-restart-demo.json
