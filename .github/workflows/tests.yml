@@ -36,3 +36,8 @@ jobs:
           npm run --silent demo:expiry-restart > /tmp/expiry-restart-demo.json
           diff -u examples/expiry-restart-demo-output.json /tmp/expiry-restart-demo.json
           cat /tmp/expiry-restart-demo.json
+
+      - name: Verify in-process revocation walkthrough
+        run: |
+          npm run --silent demo:revocation > /tmp/revocation-demo.json
+          diff -u examples/revocation-demo-output.json /tmp/revocation-demo.json

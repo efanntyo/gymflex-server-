@@ -46,7 +46,7 @@ export function createServer({ store, members, credentialClock }: { store?: Book
     '/bookings': {
       post: async (req, _url, memberId) => {
         const parsed = await body(req);
-        // A slow body upload must not extend a credential that expired after admission.
+        // Recheck current expiry/revocation after a slow body upload, before mutation.
         if (authenticate) authenticate(req.headers.authorization);
         const data = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
           ? parsed as Record<string, unknown> : null;
@@ -73,7 +73,7 @@ export function createServer({ store, members, credentialClock }: { store?: Book
       }
     }
   });
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url || '/', 'http://localhost');
       const handler = routes.get(`${req.method} ${url.pathname}`);
@@ -90,6 +90,10 @@ export function createServer({ store, members, credentialClock }: { store?: Book
         ...(error.challenge ? { 'www-authenticate': error.challenge } : {}) });
       res.end(JSON.stringify({ error: error.status ? error.message : 'Internal error' }));
     }
+  });
+  // No public administrative route. A trusted caller holding this server can revoke locally.
+  return Object.assign(server, {
+    revokeMemberCredential: (token: string): boolean => authenticate?.revoke(token) ?? false
   });
 }
 

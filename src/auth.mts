@@ -15,9 +15,9 @@ export function createMemberAuthenticator(credentials: readonly MemberCredential
         || item.expiresAt !== undefined && (!Number.isSafeInteger(item.expiresAt) || item.expiresAt < 0)
         || members.has(item.memberId) || tokens.has(item.token)) throw new Error('Invalid or duplicate member credentials');
     members.add(item.memberId); tokens.add(item.token);
-    return { memberId: item.memberId, tokenHash: digest(item.token), expiresAt: item.expiresAt };
+    return { memberId: item.memberId, tokenHash: digest(item.token), expiresAt: item.expiresAt, revoked: false };
   });
-  return (authorization: string | undefined): string => {
+  const authenticate = (authorization: string | undefined): string => {
     const denied = () => Object.assign(new Error('Authentication required'), { status: 401, challenge: 'Bearer' });
     let instant: number;
     try { instant = now(); } catch { throw denied(); }
@@ -26,11 +26,24 @@ export function createMemberAuthenticator(credentials: readonly MemberCredential
     const supplied = digest(match?.[1] || '');
     let memberId: string | undefined;
     for (const entry of entries) {
-      if (timingSafeEqual(supplied, entry.tokenHash) && match && (entry.expiresAt === undefined || instant < entry.expiresAt)) memberId = entry.memberId;
+      if (timingSafeEqual(supplied, entry.tokenHash) && match && !entry.revoked && (entry.expiresAt === undefined || instant < entry.expiresAt)) memberId = entry.memberId;
     }
     if (!memberId) throw denied();
     return memberId;
   };
+  // Trusted embedding API only. In-memory and sticky for this authenticator instance.
+  const revoke = (token: string): boolean => {
+    if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{32,256}$/.test(token)) return false;
+    const supplied = digest(token);
+    let changed = false;
+    for (const entry of entries) {
+      if (timingSafeEqual(supplied, entry.tokenHash) && !entry.revoked) {
+        entry.revoked = true; changed = true;
+      }
+    }
+    return changed;
+  };
+  return Object.assign(authenticate, { revoke });
 }
 
 export function parseMemberCredentials(value: string): MemberCredential[] {

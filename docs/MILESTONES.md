@@ -28,3 +28,7 @@ Added validated/snapshotted Unix-millisecond expiry, inclusive boundary denial a
 ## 11 December 2026 evening — real CLI expiry/provisioning walkthrough
 
 Added a three-process SQLite workflow using actual environment configuration: retained booking under an explicitly expired credential, then owner cancellation after stopped-process manual replacement.27 tests/five walkthroughs include copied-runtime controls for disabled expiry and startup failure, plus inherited-config/file isolation. Auth/store/schema source is unchanged. This is reproducibility/setup evidence, not automatic issuance, rotation, revocation or a complete authentication service. [Commands and exact limitations](REPROVISIONING.md).
+
+## 16 December 2026 — trusted in-process revocation
+
+Added callable authenticator/server revocation methods with private per-instance state, generic protected-route denial and the existing post-body recheck. Six new runtime methods bring the suite to 33; six walkthroughs/strict TypeScript checks pass. Both memory and SQLite retain owner bookings and other-member access. This is an embedding API, not an HTTP admin service or durable/shared revocation ledger; fresh instances reset the revoked bit. [Protocol, demo and precise lifecycle boundary](REVOCATION.md).

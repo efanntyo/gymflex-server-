@@ -14,7 +14,8 @@
     "demo:sqlite": "node scripts/demo-sqlite.mjs",
     "demo:auth": "node scripts/demo-auth.mjs",
     "demo:expiry": "node scripts/demo-expiry.mjs",
-    "demo:expiry-restart": "node scripts/demo-expiry-restart.mjs"
+    "demo:expiry-restart": "node scripts/demo-expiry-restart.mjs",
+    "demo:revocation": "node scripts/demo-revocation.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

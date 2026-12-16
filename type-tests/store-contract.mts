@@ -27,3 +27,13 @@ function authContract() {
   createServer({ credentialClock: () => 'now' });
 }
 void authContract;
+
+function revocationContract() {
+  const server = createServer();
+  const changed: boolean = server.revokeMemberCredential('synthetic-token-0000000000000000000000');
+  // @ts-expect-error revocation tokens must be strings
+  server.revokeMemberCredential(42);
+  // @ts-expect-error revocation returns boolean, not an identity
+  const member: string = server.revokeMemberCredential('synthetic-token-0000000000000000000000');
+  return changed;
+}
