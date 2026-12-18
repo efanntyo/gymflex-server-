@@ -36,3 +36,7 @@ Added callable authenticator/server revocation methods with private per-instance
 ## 16 December evening — real-process revocation-reset evidence
 
 A two-process SQLite walkthrough now demonstrates instance-local revocation loss across restart while booking ownership persists. Three new portable/failure/isolation methods bring the suite to 36 with seven walkthroughs. Production auth/store/schema source and prior snapshots are unchanged. This records an existing lifecycle limit, not durable revocation or a complete authentication release. [Commands, full output and interpretation](REVOCATION_RESTART.md).
+
+## 18 December 2026 — reject negative database versions
+
+Fixed a reproduced startup defect that adopted negative-version files and relabeled them as schema 1. Validation now rejects them before DDL under the existing writer lock. Two byte/schema/row/version/lock preservation regressions and a real CLI startup control bring the suite from 36 to 39 runtime tests; strict typecheck and seven unchanged walkthroughs pass. Existing empty-version-0 initialization and version-1 persistence remain supported. This is a narrow setup fix, not a migration, complete schema validator or production release. [Reproduction and verification](DATABASE_SETUP.md#negative-version-marker--18-december-2026).

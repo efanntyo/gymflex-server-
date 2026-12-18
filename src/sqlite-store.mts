@@ -27,6 +27,7 @@ export function createSqliteStore(path: string, { busyTimeoutMs = 5000 }: { busy
     BEGIN IMMEDIATE;`);
     // Check under the same writer lock as initialization; never label another database.
     const version = Number(db.prepare('PRAGMA user_version').get()?.user_version);
+    if (version < 0) throw new Error('Negative database schema version is not supported');
     if (version > 1) throw new Error('Database schema is newer than this demo supports');
     if (version === 0 && db.prepare("SELECT 1 FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' LIMIT 1").get()) {
       throw new Error('Unversioned database is not empty; use a dedicated new demo database');
