@@ -40,3 +40,7 @@ A two-process SQLite walkthrough now demonstrates instance-local revocation loss
 ## 18 December 2026 — reject negative database versions
 
 Fixed a reproduced startup defect that adopted negative-version files and relabeled them as schema 1. Validation now rejects them before DDL under the existing writer lock. Two byte/schema/row/version/lock preservation regressions and a real CLI startup control bring the suite from 36 to 39 runtime tests; strict typecheck and seven unchanged walkthroughs pass. Existing empty-version-0 initialization and version-1 persistence remain supported. This is a narrow setup fix, not a migration, complete schema validator or production release. [Reproduction and verification](DATABASE_SETUP.md#negative-version-marker--18-december-2026).
+
+## 18 December evening — executable database acceptance walkthrough
+
+Added `npm run demo:database-guard`: four actual CLI rejections with exact-byte/schema/row/version/lock preservation, plus a separate empty-version-0 HTTP/startup positive control and automatic cleanup. Three portable/isolation/copied-runtime failure methods bring the suite to 42 tests/eight walkthroughs. No server/store/auth/schema code or previous output changes; this is demonstration of the earlier preservation fix, not a new migration or production-readiness release. [Try and interpret](DATABASE_SETUP.md#one-command-acceptance-walkthrough--18-december-evening).

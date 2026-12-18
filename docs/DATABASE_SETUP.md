@@ -33,3 +33,17 @@ node --test test/negative-schema.test.mjs
 Two regression cases (`-1` and `-2147483648`) failed with missing expected exceptions on the old implementation. With the fix, each retains exact database bytes, schema, version and synthetic rows, and releases the initialization lock. A third test runs the actual CLI against an otherwise empty negative-version file, verifies nonzero exit without listening, and checks byte preservation and lock release. All fixtures are temporary and cleaned up.
 
 On Node 24.24.0, locked dependency installation, strict typecheck, all **39 runtime tests** and all **seven existing walkthroughs** passed; six walkthrough summaries exactly matched their saved JSON and the original memory demo passed its own assertions. No schema migration, token lifecycle change or new walkthrough is claimed. Keep rejected files intact and use a different dedicated path; do not change their PRAGMA marker to bypass the guard.
+
+## One-command acceptance walkthrough — 18 December evening
+
+```bash
+npm run demo:database-guard
+```
+
+Node 24, no dependency installation or manually started server required. The command uses only bundled modules and creates its own temporary directory. It ignores inherited `GYMFLEX_DB`, `GYMFLEX_MEMBERS` and `PORT`; no existing user database is opened. Absolute invocation (`node /path/to/gymflex-api-lab/scripts/demo-database-guard.mjs`) also works from another directory.
+
+Four nonempty synthetic files carry markers `-1`, `-2147483648`, `0` and `2`. For each, the actual server CLI must exit nonzero before listening, preserve exact bytes/schema/version/rows and release its initialization lock. The script then starts the real CLI with a separate **empty version-0** file, checks `/health` and `/classes` return 200 with two remaining slots, stops the process and verifies initialization to version 1 with zero bookings. This positive control shows that rejection is selective; version 0 alone is not a reason to reject an empty file.
+
+[Complete expected output](../examples/database-guard-demo-output.json) includes the input-empty/nonempty distinction and `temporary_directory_removed: true`. The script removes only its generated directory after stopping its owned process; rejected fixtures are checked before that cleanup. Success is printed only after all assertions and cleanup pass. Startup, requests and shutdown are bounded; timing values are not performance measurements.
+
+The current suite has **42 runtime tests and eight walkthroughs**. Three new methods cover portable complete output, retention of an inherited sentinel database under invalid inherited configuration, and copied-runtime failure controls with the negative guard removed or startup broken. The server/store/schema/auth source and all seven previous walkthrough outputs remain unchanged by this evening increment. This demonstrates the existing setup boundary; it does not add migrations, a complete schema validator or a new credential lifecycle.

@@ -110,3 +110,7 @@ Run `npm run demo:expiry-restart` for the [three-process CLI/manual-provisioning
 Run `npm run demo:revocation` for the [trusted in-process revocation walkthrough](docs/REVOCATION.md). New checks reject revoked tokens, including during a partial POST; revocation state is instance-local and resets on restart.
 
 Run `npm run demo:revocation-restart` for the [two-process boundary walkthrough](docs/REVOCATION_RESTART.md): SQLite bookings survive restart, but the same configured token becomes authorized again because revocation is not persisted.
+
+## Verify database setup without touching existing files
+
+Run `npm run demo:database-guard` for four rejected nonempty database markers and a real HTTP positive control using a separate empty version-0 file. The command checks exact file preservation and released locks, cleans its owned temporary directory and ignores inherited database/auth/port configuration. [Full output, acceptance boundary and failure controls](docs/DATABASE_SETUP.md#one-command-acceptance-walkthrough--18-december-evening). Node 24/bundled modules only; no package installation is needed for this walkthrough. The current suite has 42 runtime tests and eight walkthroughs.

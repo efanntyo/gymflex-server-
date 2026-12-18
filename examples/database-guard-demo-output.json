@@ -1,0 +1,43 @@
+{
+  "synthetic": true,
+  "checks_passed": true,
+  "rejected": [
+    {
+      "version": -1,
+      "input_nonempty": true,
+      "startup_rejected": true,
+      "bytes_preserved": true,
+      "lock_released": true
+    },
+    {
+      "version": -2147483648,
+      "input_nonempty": true,
+      "startup_rejected": true,
+      "bytes_preserved": true,
+      "lock_released": true
+    },
+    {
+      "version": 0,
+      "input_nonempty": true,
+      "startup_rejected": true,
+      "bytes_preserved": true,
+      "lock_released": true
+    },
+    {
+      "version": 2,
+      "input_nonempty": true,
+      "startup_rejected": true,
+      "bytes_preserved": true,
+      "lock_released": true
+    }
+  ],
+  "supported_empty_database": {
+    "input_version": 0,
+    "input_nonempty": false,
+    "health_status": 200,
+    "classes_status": 200,
+    "remaining": 2,
+    "initialized_version": 1
+  },
+  "temporary_directory_removed": true
+}

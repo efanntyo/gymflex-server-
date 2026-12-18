@@ -46,3 +46,8 @@ jobs:
         run: |
           npm run --silent demo:revocation-restart > /tmp/revocation-restart-demo.json
           diff -u examples/revocation-restart-demo-output.json /tmp/revocation-restart-demo.json
+
+      - name: Verify isolated database setup acceptance and preservation
+        run: |
+          npm run --silent demo:database-guard > /tmp/database-guard-demo.json
+          diff -u examples/database-guard-demo-output.json /tmp/database-guard-demo.json
