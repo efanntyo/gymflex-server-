@@ -44,3 +44,7 @@ Fixed a reproduced startup defect that adopted negative-version files and relabe
 ## 18 December evening — executable database acceptance walkthrough
 
 Added `npm run demo:database-guard`: four actual CLI rejections with exact-byte/schema/row/version/lock preservation, plus a separate empty-version-0 HTTP/startup positive control and automatic cleanup. Three portable/isolation/copied-runtime failure methods bring the suite to 42 tests/eight walkthroughs. No server/store/auth/schema code or previous output changes; this is demonstration of the earlier preservation fix, not a new migration or production-readiness release. [Try and interpret](DATABASE_SETUP.md#one-command-acceptance-walkthrough--18-december-evening).
+
+## 20 December 2026 — classify rejected request targets as client errors
+
+Reproduced malformed absolute-form request targets returning generic 500 in memory and SQLite modes. The adapter now maps only URL-construction TypeError to 400 JSON without echoing target/parser details. Four real-HTTP methods cover failures, valid absolute/query-bracket controls and continued service/capacity. Strict typecheck, 46 runtime tests and all eight unchanged complete walkthrough outputs pass. No auth/store/schema/dependency change or full URL-validation claim. [Reproduction and boundary](REQUEST_TARGETS.md).

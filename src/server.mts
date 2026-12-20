@@ -75,7 +75,12 @@ export function createServer({ store, members, credentialClock }: { store?: Book
   });
   const server = http.createServer(async (req, res) => {
     try {
-      const url = new URL(req.url || '/', 'http://localhost');
+      let url: URL;
+      try { url = new URL(req.url || '/', 'http://localhost'); }
+      catch (error) {
+        if (error instanceof TypeError) throw new HttpError(400, 'Invalid request target');
+        throw error;
+      }
       const handler = routes.get(`${req.method} ${url.pathname}`);
       if (!handler) throw new HttpError(404, 'Route not found');
       const memberId = authenticate && url.pathname === '/bookings' && ['POST', 'DELETE'].includes(req.method || '')

@@ -22,7 +22,7 @@ For a persistent local session, run `npm start` and use the curl requests below.
 
 ## Run and test
 
-Node.js 24 LTS. Runtime uses bundled modules; strict type checking uses the pinned development dependencies. Tested locally with Node 24.22.3.
+Node.js 24 LTS. Runtime uses bundled modules; strict type checking uses the pinned development dependencies. Verified for this increment with Node 24.24.0.
 
 ```bash
 npm ci
@@ -72,6 +72,8 @@ Startup now rejects negative schema markers and nonempty unversioned database fi
 | POST | `/bookings` | Book with `classId` and `memberId`; 201 or validation/conflict error |
 | DELETE | `/bookings?id=...` | Cancel a booking and release capacity |
 
+Malformed request targets rejected by the URL constructor now return generic 400 JSON. [Literal-target reproduction and exact scope](docs/REQUEST_TARGETS.md) cover memory/SQLite failures, valid absolute-form/query controls and continued health/capacity.
+
 ## Design and verification
 
 The route registry adapts [Express's recursive route-map example](THIRD_PARTY_NOTICES.md) to native Node HTTP. Tests exercise 12 simultaneous booking requests against 2 slots, duplicate prevention, cancellation, malformed JSON, null payloads, body limits and unsupported content types.
@@ -103,7 +105,7 @@ Static types do not validate JSON requests or SQLite rows at runtime. Request va
 
 Run `npm run demo:auth` for a self-checking missing-token/impersonation/ownership walkthrough. [Configuration, curl examples and implemented boundary](docs/AUTH.md) describe how GYMFLEX_MEMBERS enables the mode for memory or SQLite. The default memory and SQLite persistence demos remain isolated synthetic workflows. This milestone uses pre-provisioned bearer tokens, not a user-registration or token-issuance service.
 
-Run `npm run demo:expiry` for deterministic synthetic-clock expiry checks on both memory and SQLite. The midday expiry increment passed 24 runtime tests/four walkthroughs; the current suite has 36 runtime tests, strict TypeScript checks and seven self-checking walkthroughs; expiry preserves existing bookings and never grants cancellation to another member.
+Run `npm run demo:expiry` for deterministic synthetic-clock expiry checks on both memory and SQLite. The midday expiry increment passed 24 runtime tests/four walkthroughs; the current suite has 46 runtime tests, strict TypeScript checks and eight self-checking walkthroughs; expiry preserves existing bookings and never grants cancellation to another member.
 
 Run `npm run demo:expiry-restart` for the [three-process CLI/manual-provisioning walkthrough](docs/REPROVISIONING.md). It preserves an existing SQLite booking while a configured token is expired, then verifies owner access after a credential replacement and complete server restart. This is manual provisioning, not an automatic rotation/revocation API.
 
@@ -113,4 +115,4 @@ Run `npm run demo:revocation-restart` for the [two-process boundary walkthrough]
 
 ## Verify database setup without touching existing files
 
-Run `npm run demo:database-guard` for four rejected nonempty database markers and a real HTTP positive control using a separate empty version-0 file. The command checks exact file preservation and released locks, cleans its owned temporary directory and ignores inherited database/auth/port configuration. [Full output, acceptance boundary and failure controls](docs/DATABASE_SETUP.md#one-command-acceptance-walkthrough--18-december-evening). Node 24/bundled modules only; no package installation is needed for this walkthrough. The current suite has 42 runtime tests and eight walkthroughs.
+Run `npm run demo:database-guard` for four rejected nonempty database markers and a real HTTP positive control using a separate empty version-0 file. The command checks exact file preservation and released locks, cleans its owned temporary directory and ignores inherited database/auth/port configuration. [Full output, acceptance boundary and failure controls](docs/DATABASE_SETUP.md#one-command-acceptance-walkthrough--18-december-evening). Node 24/bundled modules only; no package installation is needed for this walkthrough. The current suite has 46 runtime tests and eight walkthroughs.
