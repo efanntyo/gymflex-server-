@@ -24,14 +24,18 @@ async function body(req: IncomingMessage): Promise<unknown> {
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) {
     throw new HttpError(415, 'Content-Type must be application/json');
   }
-  let value = '';
+  const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
     if (size > 16384) throw new HttpError(413, 'Request body too large');
-    value += chunk.toString();
+    chunks.push(chunk);
   }
-  try { return JSON.parse(value); }
+  try {
+    // Decode the bounded body once: code points may span HTTP chunks.
+    const value = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks));
+    return JSON.parse(value);
+  }
   catch { throw new HttpError(400, 'Invalid JSON'); }
 }
 

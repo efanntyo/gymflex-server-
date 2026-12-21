@@ -48,3 +48,7 @@ Added `npm run demo:database-guard`: four actual CLI rejections with exact-byte/
 ## 20 December 2026 — classify rejected request targets as client errors
 
 Reproduced malformed absolute-form request targets returning generic 500 in memory and SQLite modes. The adapter now maps only URL-construction TypeError to 400 JSON without echoing target/parser details. Four real-HTTP methods cover failures, valid absolute/query-bracket controls and continued service/capacity. Strict typecheck, 46 runtime tests and all eight unchanged complete walkthrough outputs pass. No auth/store/schema/dependency change or full URL-validation claim. [Reproduction and boundary](REQUEST_TARGETS.md).
+
+## 21 December 2026 — UTF-8 request-body correctness
+
+Reproduced per-chunk decoding accepting malformed UTF-8 before booking mutation (memory/SQLite) and corrupting valid multibyte class IDs split across chunks. Collect bounded bytes, decode once with fatal UTF-8 validation and retain prior BOM rejection before JSON parsing. Five real-HTTP regression/control methods bring the suite to 51; strict TypeScript checks and all eight complete prior walkthrough outputs pass. Exact 16,384/16,385-byte limits, valid U+FFFD input, auth recheck and storage/schema behavior retained. [Reproduction and focused command](UTF8_BODY.md). No new dependency or complete-service release claim.

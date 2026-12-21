@@ -105,7 +105,7 @@ Static types do not validate JSON requests or SQLite rows at runtime. Request va
 
 Run `npm run demo:auth` for a self-checking missing-token/impersonation/ownership walkthrough. [Configuration, curl examples and implemented boundary](docs/AUTH.md) describe how GYMFLEX_MEMBERS enables the mode for memory or SQLite. The default memory and SQLite persistence demos remain isolated synthetic workflows. This milestone uses pre-provisioned bearer tokens, not a user-registration or token-issuance service.
 
-Run `npm run demo:expiry` for deterministic synthetic-clock expiry checks on both memory and SQLite. The midday expiry increment passed 24 runtime tests/four walkthroughs; the current suite has 46 runtime tests, strict TypeScript checks and eight self-checking walkthroughs; expiry preserves existing bookings and never grants cancellation to another member.
+Run `npm run demo:expiry` for deterministic synthetic-clock expiry checks on both memory and SQLite. The midday expiry increment passed 24 runtime tests/four walkthroughs; the current suite has 51 runtime tests, strict TypeScript checks and eight self-checking walkthroughs; expiry preserves existing bookings and never grants cancellation to another member.
 
 Run `npm run demo:expiry-restart` for the [three-process CLI/manual-provisioning walkthrough](docs/REPROVISIONING.md). It preserves an existing SQLite booking while a configured token is expired, then verifies owner access after a credential replacement and complete server restart. This is manual provisioning, not an automatic rotation/revocation API.
 
@@ -115,4 +115,6 @@ Run `npm run demo:revocation-restart` for the [two-process boundary walkthrough]
 
 ## Verify database setup without touching existing files
 
-Run `npm run demo:database-guard` for four rejected nonempty database markers and a real HTTP positive control using a separate empty version-0 file. The command checks exact file preservation and released locks, cleans its owned temporary directory and ignores inherited database/auth/port configuration. [Full output, acceptance boundary and failure controls](docs/DATABASE_SETUP.md#one-command-acceptance-walkthrough--18-december-evening). Node 24/bundled modules only; no package installation is needed for this walkthrough. The current suite has 46 runtime tests and eight walkthroughs.
+Run `npm run demo:database-guard` for four rejected nonempty database markers and a real HTTP positive control using a separate empty version-0 file. The command checks exact file preservation and released locks, cleans its owned temporary directory and ignores inherited database/auth/port configuration. [Full output, acceptance boundary and failure controls](docs/DATABASE_SETUP.md#one-command-acceptance-walkthrough--18-december-evening). Node 24/bundled modules only; no package installation is needed for this walkthrough. The current suite has 51 runtime tests and eight walkthroughs.
+
+The [UTF-8 body repair](docs/UTF8_BODY.md) now decodes bounded request bytes once, preserving valid multibyte class IDs across HTTP chunks and rejecting malformed UTF-8 before mutation. Run `node --test test/utf8-body.test.mjs` for five real-HTTP controls, including exact 16 KiB byte limits in memory/SQLite. The current suite has 51 tests and eight unchanged walkthroughs.
