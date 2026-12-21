@@ -51,3 +51,8 @@ jobs:
         run: |
           npm run --silent demo:database-guard > /tmp/database-guard-demo.json
           diff -u examples/database-guard-demo-output.json /tmp/database-guard-demo.json
+
+      - name: Verify isolated UTF-8 body and byte-limit walkthrough
+        run: |
+          npm run --silent demo:utf8 > /tmp/utf8-demo.json
+          diff -u examples/utf8-demo-output.json /tmp/utf8-demo.json

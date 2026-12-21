@@ -1,0 +1,67 @@
+{
+  "synthetic": true,
+  "checks_passed": true,
+  "modes": [
+    {
+      "mode": "memory",
+      "invalid_encoding": {
+        "statuses": [
+          400,
+          400,
+          400,
+          400
+        ],
+        "bom_status": 400,
+        "remaining": 2
+      },
+      "byte_limit": {
+        "rejected_bytes": 16385,
+        "status": 413,
+        "remaining": 2
+      },
+      "exact_limit": {
+        "bytes": 16384,
+        "status": 201,
+        "remaining": 1
+      },
+      "valid_unicode_note": {
+        "status": 201,
+        "remaining": 0
+      }
+    },
+    {
+      "mode": "sqlite",
+      "invalid_encoding": {
+        "statuses": [
+          400,
+          400,
+          400,
+          400
+        ],
+        "bom_status": 400,
+        "remaining": 2
+      },
+      "byte_limit": {
+        "rejected_bytes": 16385,
+        "status": 413,
+        "remaining": 2
+      },
+      "exact_limit": {
+        "bytes": 16384,
+        "status": 201,
+        "remaining": 1
+      },
+      "valid_unicode_note": {
+        "status": 201,
+        "remaining": 0
+      },
+      "unicode_class": {
+        "split_status": 201,
+        "single_status": 201,
+        "classId": "瑜伽",
+        "remaining": 0
+      }
+    }
+  ],
+  "temporary_directory_removed": true
+}

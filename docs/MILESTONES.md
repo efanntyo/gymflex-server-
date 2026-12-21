@@ -52,3 +52,7 @@ Reproduced malformed absolute-form request targets returning generic 500 in memo
 ## 21 December 2026 — UTF-8 request-body correctness
 
 Reproduced per-chunk decoding accepting malformed UTF-8 before booking mutation (memory/SQLite) and corrupting valid multibyte class IDs split across chunks. Collect bounded bytes, decode once with fatal UTF-8 validation and retain prior BOM rejection before JSON parsing. Five real-HTTP regression/control methods bring the suite to 51; strict TypeScript checks and all eight complete prior walkthrough outputs pass. Exact 16,384/16,385-byte limits, valid U+FFFD input, auth recheck and storage/schema behavior retained. [Reproduction and focused command](UTF8_BODY.md). No new dependency or complete-service release claim.
+
+## 21 December evening — isolated UTF-8 HTTP walkthrough
+
+`npm run demo:utf8` now exposes the morning repair through real embedded memory/SQLite HTTP servers, malformed-byte/BOM rejection, exact 16,384/16,385-byte controls and explicitly provisioned split/single-chunk Unicode class bookings. Full saved output is deterministic; owned temporary state is removed, inherited app config/caller files retained. Three portable/negative subprocess methods bring the suite to 54 tests/nine walkthroughs; all eight prior outputs remain unchanged. [Command, sample results and precise scope](UTF8_BODY.md#one-command-walkthrough). No new server/store/auth behavior or complete-service release.
