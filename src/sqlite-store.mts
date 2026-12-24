@@ -4,6 +4,20 @@ import { randomUUID } from 'node:crypto';
 
 const failure = (status: number, message: string) => Object.assign(new Error(message), { status });
 
+// Managed schema-1 DDL. Existing files must match this layout; no implicit repair.
+const schema = [
+  { name: 'classes', sql: `CREATE TABLE classes (
+      id TEXT PRIMARY KEY, title TEXT NOT NULL, capacity INTEGER NOT NULL CHECK(capacity > 0)
+    )` },
+  { name: 'bookings', sql: `CREATE TABLE bookings (
+      id TEXT PRIMARY KEY,
+      classId TEXT NOT NULL REFERENCES classes(id),
+      memberId TEXT NOT NULL,
+      UNIQUE(classId, memberId)
+    )` }
+];
+const normalizedDdl = (sql: string) => sql.replace(/\s+/g, ' ').trim();
+
 // New portfolio implementation. Uses Node's bundled SQLite; no upstream code copied.
 export function createSqliteStore(path: string, { busyTimeoutMs = 5000 }: { busyTimeoutMs?: number } = {}): BookingStore {
   if (!Number.isInteger(busyTimeoutMs) || busyTimeoutMs < 0 || busyTimeoutMs > 60000) {
@@ -32,19 +46,19 @@ export function createSqliteStore(path: string, { busyTimeoutMs = 5000 }: { busy
     if (version === 0 && db.prepare("SELECT 1 FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' LIMIT 1").get()) {
       throw new Error('Unversioned database is not empty; use a dedicated new demo database');
     }
-    db.exec(`
-    CREATE TABLE IF NOT EXISTS classes (
-      id TEXT PRIMARY KEY, title TEXT NOT NULL, capacity INTEGER NOT NULL CHECK(capacity > 0)
-    );
-    CREATE TABLE IF NOT EXISTS bookings (
-      id TEXT PRIMARY KEY,
-      classId TEXT NOT NULL REFERENCES classes(id),
-      memberId TEXT NOT NULL,
-      UNIQUE(classId, memberId)
-    );
-    INSERT OR IGNORE INTO classes VALUES ('strength-101', 'Strength basics', 2);
-    PRAGMA user_version = 1;
-    COMMIT;`);
+    if (version === 0) {
+      for (const table of schema) db.exec(table.sql);
+      db.exec(`INSERT INTO classes VALUES ('strength-101', 'Strength basics', 2);
+        PRAGMA user_version = 1;`);
+    } else {
+      const objects = db.prepare("SELECT type, name, tbl_name, sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*'").all();
+      if (objects.length !== schema.length || schema.some(table => {
+        const object = objects.find(row => row.name === table.name);
+        return !object || object.type !== 'table' || object.tbl_name !== table.name
+          || typeof object.sql !== 'string' || normalizedDdl(object.sql) !== normalizedDdl(table.sql);
+      })) throw new Error('Database schema 1 does not match this demo; keep the file and use a dedicated compatible database');
+    }
+    db.exec('COMMIT');
   } catch (error) {
     db.close();
     throw error;

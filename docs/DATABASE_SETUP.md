@@ -6,6 +6,32 @@ Use a new dedicated file for this synthetic lab:
 GYMFLEX_DB=./bookings.sqlite npm start
 ```
 
+## 24 December — managed schema-1 compatibility
+
+Schema version 1 now requires this lab's managed layout before startup succeeds. Under the same `BEGIN IMMEDIATE` lock, the store reads non-internal `sqlite_schema` objects and requires exactly the original `classes` and `bookings` table definitions, including column names/types, primary keys, capacity check, foreign key and class/member uniqueness. SQLite's internally generated indexes are excluded. Unexpected tables, explicit indexes, triggers or views are rejected. This is intentionally conservative: it compares stored DDL after collapsing whitespace; it does not prove SQL equivalence. Quoting/case/comment/constraint rewrites or hand-added indexes can be rejected even if they appear equivalent. Do not modify the marker or drop objects to bypass rejection; keep the file and choose a separate compatible demo path.
+
+Failure text:
+
+```text
+Database schema 1 does not match this demo; keep the file and use a dedicated compatible database
+```
+
+An existing compatible schema-1 file now reopens without table creation, seed insertion or version assignment. Custom synthetic classes/bookings remain, and a deliberately removed default class is not recreated. Initialization and the default synthetic class are reserved for an empty version-0 database. The schema number remains 1: no migration, automatic import or repair is implemented. Files created by the earlier published lab retain compatible DDL, including SQLite's removal of `IF NOT EXISTS` from stored definitions.
+
+Run the focused acceptance/preservation checks:
+
+```bash
+node --test test/version-one-schema.test.mjs
+```
+
+Five methods cover ten missing/altered-layout fixtures, three unmanaged-object fixtures, legacy data/ownership/capacity behavior, real CLI rejection before listening, whitespace compatibility and a custom-only class list. Rejected files retain exact bytes/schema/version; a new connection immediately obtains an exclusive transaction. A compatible reopen also preserves bytes. Fixtures are isolated synthetic files and removed afterward. Existing two-process booking, authentication, contention and restart controls remain in `npm test`.
+
+The first four new contract checks failed on the baseline: two accepted incompatible layouts, compatible reopening changed the SQLite file header, and the incompatible CLI kept listening until its test deadline. That timeout was a failure, not successful rejection. These checks strengthen a previously documented trust assumption; they do not establish an engine defect or a previously promised full schema validator. One malformed-column test fixture was corrected before final validation so its own DDL was valid SQL.
+
+Actual Node 24.24.0 validation: locked `npm ci`, strict `npm run typecheck`, **59 runtime tests** and all **nine existing walkthroughs** passed. Eight saved complete walkthrough outputs match byte-for-byte; the original memory demo passes its own assertions. No HTTP endpoint, token lifecycle, schema version, dependency, license or upstream route-map notice changes.
+
+Limits: this is a layout gate, not `integrity_check`, row validation, capacity reconciliation, provenance/authentication or protection against hostile SQL writers. A compatible DDL can still contain invalid rows inserted with disabled constraints. Existing synchronous initialization locking/busy behavior remains. Keep synthetic local data only. See [SQLite's schema table](https://www.sqlite.org/schematab.html) and [application-defined version marker](https://www.sqlite.org/pragma.html#pragma_user_version), checked 24 December 2026.
+
 PowerShell: `$env:GYMFLEX_DB="./bookings.sqlite"; npm start`. Node 24 is required; no database server or runtime npm dependency is needed. For an isolated self-checking walkthrough with automatic cleanup, use `npm run demo:sqlite`.
 
 ## Startup acceptance boundary
@@ -16,13 +42,13 @@ Before this fix, `CREATE TABLE IF NOT EXISTS` and setting `user_version = 1` cou
 
 Run `node --test test/schema.test.mjs` for these focused checks, or `npm run typecheck && npm test` for the complete suite. At the 3 December increment, Node 24.22.3 passed 16 runtime tests, strict typecheck and three demo commands. The nonempty version-0 regression failed with a missing expected exception before the fix.
 
-If startup rejects your path, keep that file and select a different new demo path. Do not relabel it with a PRAGMA or delete its tables to bypass the check. There is no automatic import, legacy-data adoption or migration beyond version 1. A version-1 marker is still trusted; this guard is not a complete schema or database-integrity validator. Use synthetic data only.
+If startup rejects your path, keep that file and select a different new demo path. Do not relabel it with a PRAGMA or delete its tables to bypass the check. There is no automatic import, legacy-data adoption or migration beyond version 1. The 24 December increment below adds a managed-layout check for schema 1; it is still not a database-integrity validator. Use synthetic data only.
 
 ## Negative version marker — 18 December 2026
 
 The application now rejects `user_version < 0` with `Negative database schema version is not supported`, before any table creation or version assignment and under the same initialization writer lock. This closes a reproduced gap in the earlier guard: a nonempty database marked `-1` was accepted, gained `classes`/`bookings` tables and was relabeled `1`. The original `notes` row remained, but adding tables and overwriting its version was already an unwanted change. This is a Gymflex validation defect, not a SQLite engine defect.
 
-[SQLite's primary PRAGMA documentation](https://www.sqlite.org/pragma.html#pragma_user_version), checked 18 December, explains that `user_version` is reserved for application use; SQLite does not assign the application's version meaning. Gymflex accepts an empty version-0 file for initialization and trusts an existing version-1 demo. It rejects negative/newer markers and nonempty unversioned files. This is still not a full version-1 schema or integrity validator.
+[SQLite's primary PRAGMA documentation](https://www.sqlite.org/pragma.html#pragma_user_version), checked 18 December, explains that `user_version` is reserved for application use; SQLite does not assign the application's version meaning. At the 18 December increment, Gymflex accepted an empty version-0 file and trusted a version-1 marker; the 24 December layout check below tightens the latter boundary. It rejects negative/newer markers and nonempty unversioned files. This is still not a full version-1 schema or integrity validator.
 
 Run the new preservation and real-startup controls:
 

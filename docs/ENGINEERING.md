@@ -53,7 +53,7 @@ Reproduced a locked writer returning HTTP 500 after the busy timeout. Added a na
 
 The HTTP and SQLite implementations are now `.mts` source files checked under strict TypeScript 5.9.3. The shared store interface makes persistence adapters agree on booking IDs, remaining capacity and cancellation results. Unknown JSON is narrowed before field use; caught values are narrowed before SQLite error-code checks. Four negative compile fixtures reject incompatible adapter and argument shapes. Node 24 strips erasable type syntax during execution; it does not typecheck, so CI separately installs locked development tools and runs the compiler before runtime tests. `.mjs` wrappers retain the original consumer entry paths.
 
-One explicit SQL row-shape assertion remains for class summaries from the controlled version-1 schema. This is a boundary assumption rather than a runtime schema validator. TypeScript, @types/node and transitive undici-types are development-only packages with licenses recorded in package-lock.json; no package source was copied into this repository. Existing pinned Express adaptation and notice are unchanged.
+One explicit SQL row-shape assertion remains for class summaries. The [24 December startup gate](DATABASE_SETUP.md#24-december--managed-schema-1-compatibility) now checks the managed version-1 DDL, but does not validate stored row contents or database integrity. TypeScript, @types/node and transitive undici-types are development-only packages with licenses recorded in package-lock.json; no package source was copied into this repository. Existing pinned Express adaptation and notice are unchanged.
 
 
 ## Persistent walkthrough
