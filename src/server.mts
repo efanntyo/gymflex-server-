@@ -100,9 +100,11 @@ export function createServer({ store, members, credentialClock }: { store?: Book
       res.end(JSON.stringify({ error: error.status ? error.message : 'Internal error' }));
     }
   });
-  // No public administrative route. A trusted caller holding this server can revoke locally.
+  // No public administrative route. A trusted caller holding this server can revoke or replace a credential locally.
   return Object.assign(server, {
-    revokeMemberCredential: (token: string): boolean => authenticate?.revoke(token) ?? false
+    revokeMemberCredential: (token: string): boolean => authenticate?.revoke(token) ?? false,
+    rotateMemberCredential: (oldToken: string, newToken: string, expiresAt?: number): boolean =>
+      authenticate?.rotate(oldToken, newToken, expiresAt) ?? false
   });
 }
 

@@ -17,6 +17,8 @@ export function createMemberAuthenticator(credentials: readonly MemberCredential
     members.add(item.memberId); tokens.add(item.token);
     return { memberId: item.memberId, tokenHash: digest(item.token), expiresAt: item.expiresAt, revoked: false };
   });
+  // Retain digests of all accepted tokens to prevent old credentials being reinstated.
+  const usedTokenHashes = new Set(entries.map(entry => entry.tokenHash.toString('hex')));
   const authenticate = (authorization: string | undefined): string => {
     const denied = () => Object.assign(new Error('Authentication required'), { status: 401, challenge: 'Bearer' });
     let instant: number;
@@ -43,7 +45,23 @@ export function createMemberAuthenticator(credentials: readonly MemberCredential
     }
     return changed;
   };
-  return Object.assign(authenticate, { revoke });
+  // Trusted, synchronous replacement; validate completely before changing the entry.
+  const rotate = (oldToken: string, newToken: string, expiresAt?: number): boolean => {
+    if (typeof oldToken !== 'string' || !/^[A-Za-z0-9_-]{32,256}$/.test(oldToken)
+        || typeof newToken !== 'string' || !/^[A-Za-z0-9_-]{32,256}$/.test(newToken)
+        || expiresAt !== undefined && (!Number.isSafeInteger(expiresAt) || expiresAt < 0)) return false;
+    const previous = digest(oldToken), replacement = digest(newToken);
+    const replacementKey = replacement.toString('hex');
+    if (usedTokenHashes.has(replacementKey)) return false;
+    const entry = entries.find(item => timingSafeEqual(previous, item.tokenHash));
+    if (!entry) return false;
+    entry.tokenHash = replacement;
+    if (expiresAt !== undefined) entry.expiresAt = expiresAt;
+    entry.revoked = false;
+    usedTokenHashes.add(replacementKey);
+    return true;
+  };
+  return Object.assign(authenticate, { revoke, rotate });
 }
 
 export function parseMemberCredentials(value: string): MemberCredential[] {

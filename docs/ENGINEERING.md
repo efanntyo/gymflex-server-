@@ -67,3 +67,8 @@ An optional authenticator validates configured members before startup, hashes to
 ## Database setup guard — 3 December 2026
 
 The store now reads its schema version and checks for non-internal objects under the initialization writer transaction. Nonempty version-0 files fail before DDL or version assignment. Two new regressions verify schema/row/version preservation and lock release, including a table name that distinguishes a literal `sqlite_` prefix from a LIKE wildcard. Full validation: 16 runtime tests, strict typecheck and three demos. [Reproduction and supported setup boundary](DATABASE_SETUP.md). This is original portfolio code; upstream route-map attribution remains unchanged.
+
+
+## 26 December 2026 — trusted local token replacement
+
+The synchronous rotation method validates token shape, previous membership, historical digest reuse and optional expiry before mutation. It preserves member identity and existing expiry unless explicitly overridden, and resets only the selected entry's local revoked bit. The existing post-body authorization gate rejects an admitted old-token upload after replacement. Seven new runtime methods bring the suite to66; strict TypeScript and nine existing walkthroughs pass. A runnable [embedding example and lifecycle contract](ROTATION.md) explain the instance/reset boundary and unbounded lifetime digest history. No SQLite/schema/dependency/issuer/public-admin change, durable/shared lifecycle or production authentication release is claimed.

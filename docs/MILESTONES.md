@@ -56,3 +56,8 @@ Reproduced per-chunk decoding accepting malformed UTF-8 before booking mutation 
 ## 21 December evening — isolated UTF-8 HTTP walkthrough
 
 `npm run demo:utf8` now exposes the morning repair through real embedded memory/SQLite HTTP servers, malformed-byte/BOM rejection, exact 16,384/16,385-byte controls and explicitly provisioned split/single-chunk Unicode class bookings. Full saved output is deterministic; owned temporary state is removed, inherited app config/caller files retained. Three portable/negative subprocess methods bring the suite to 54 tests/nine walkthroughs; all eight prior outputs remain unchanged. [Command, sample results and precise scope](UTF8_BODY.md#one-command-walkthrough). No new server/store/auth behavior or complete-service release.
+
+
+## 26 December 2026 — trusted instance-local token replacement
+
+Added authenticator/server rotation methods: caller-provisioned replacement, fixed member ownership, expiry preservation/explicit override, rejection of all previously accepted token digests and post-body old-token denial. Seven methods bring the current suite from59 to66; strict typecheck, executable embedding example and nine existing npm walkthroughs pass. [Contract and reset boundary](ROTATION.md). This is a bounded local lifecycle increment; shared/durable revocation/rotation, identity integration and schema upgrades remain pending.
